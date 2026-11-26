@@ -3,6 +3,7 @@
  * @description Stateless API service helper para sa CareerPath frontend client.
  * Dito nakalagay ang lahat ng client-side HTTP/Fetch requests papuntang backend API routes.
  */
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 
 /**
  * Helper function para i-process ang fetch responses at i-validate kung success o error.
@@ -19,13 +20,25 @@ async function handleResponse(response) {
 }
 
 /**
+ * Mag-authenticate ng user (Alumni, Admin, Dept Chair, o Employer).
+ */
+export async function loginUser(credentials, headers = { 'Content-Type': 'application/json' }) {
+  const response = await fetch(`${API_BASE}/api/login`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify(credentials)
+  });
+  return handleResponse(response);
+}
+
+/**
  * Kuhanin ang kumpletong dashboard sync data mula sa database.
  */
 export async function fetchDashboardData(headers) {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 6000);
   try {
-    const response = await fetch('/api/data', { 
+    const response = await fetch(`${API_BASE}/api/data`, {
       headers,
       signal: controller.signal
     });
@@ -39,7 +52,7 @@ export async function fetchDashboardData(headers) {
  * I-save o i-update ang alumni profile details.
  */
 export async function saveAlumni(profile, activeUserId, headers) {
-  const response = await fetch('/api/save-alumni', {
+  const response = await fetch(`${API_BASE}/api/save-alumni`, {
     method: 'POST',
     headers,
     body: JSON.stringify({ profile, activeUserId })
@@ -51,7 +64,7 @@ export async function saveAlumni(profile, activeUserId, headers) {
  * I-save o i-update ang partner employer details.
  */
 export async function saveEmployer(employer, activeUserId, headers) {
-  const response = await fetch('/api/save-employer', {
+  const response = await fetch(`${API_BASE}/api/save-employer`, {
     method: 'POST',
     headers,
     body: JSON.stringify({ employer, activeUserId })
@@ -63,7 +76,7 @@ export async function saveEmployer(employer, activeUserId, headers) {
  * I-save o i-update ang job vacancy posting.
  */
 export async function saveJob(job, activeUserId, headers) {
-  const response = await fetch('/api/save-job', {
+  const response = await fetch(`${API_BASE}/api/save-job`, {
     method: 'POST',
     headers,
     body: JSON.stringify({ job, activeUserId })
@@ -75,7 +88,7 @@ export async function saveJob(job, activeUserId, headers) {
  * I-save o i-update ang survey configuration (CHED Graduate Tracer surveys).
  */
 export async function saveSurvey(survey, activeUserId, headers) {
-  const response = await fetch('/api/save-survey', {
+  const response = await fetch(`${API_BASE}/api/save-survey`, {
     method: 'POST',
     headers,
     body: JSON.stringify({ survey, activeUserId })
@@ -87,7 +100,7 @@ export async function saveSurvey(survey, activeUserId, headers) {
  * Isumite ang survey response ng isang alumnus.
  */
 export async function submitSurveyResponse(surveyId, alumniId, alumniName, answers, headers) {
-  const response = await fetch('/api/submit-survey-response', {
+  const response = await fetch(`${API_BASE}/api/submit-survey-response`, {
     method: 'POST',
     headers,
     body: JSON.stringify({ surveyId, alumniId, alumniName, answers })
@@ -95,12 +108,11 @@ export async function submitSurveyResponse(surveyId, alumniId, alumniName, answe
   return handleResponse(response);
 }
 
-
 /**
  * Bulk import ng alumni records mula sa spreadsheet upload ng admin.
  */
 export async function bulkImportAlumni(rows, activeUserId, headers) {
-  const response = await fetch('/api/import-alumni', {
+  const response = await fetch(`${API_BASE}/api/import-alumni`, {
     method: 'POST',
     headers,
     body: JSON.stringify({ rows, activeUserId })
@@ -112,7 +124,7 @@ export async function bulkImportAlumni(rows, activeUserId, headers) {
  * Burahin ang profile at user account ng isang alumnus.
  */
 export async function deleteAlumni(studentId, activeUserId, headers) {
-  const response = await fetch('/api/delete-alumni', {
+  const response = await fetch(`${API_BASE}/api/delete-alumni`, {
     method: 'POST',
     headers,
     body: JSON.stringify({ studentId, activeUserId })
@@ -124,7 +136,7 @@ export async function deleteAlumni(studentId, activeUserId, headers) {
  * Burahin ang maramihang profiles at user accounts ng mga alumni (Bulk Deletion).
  */
 export async function deleteMultipleAlumni(studentIds, activeUserId, headers) {
-  const response = await fetch('/api/delete-multiple-alumni', {
+  const response = await fetch(`${API_BASE}/api/delete-multiple-alumni`, {
     method: 'POST',
     headers,
     body: JSON.stringify({ studentIds, activeUserId })
@@ -136,7 +148,7 @@ export async function deleteMultipleAlumni(studentIds, activeUserId, headers) {
  * Magpadala ng batch email reminders (nudge alerts) sa mga alumni.
  */
 export async function sendBatchReminders(targetAlumniIds, activeUserId, customSubject, customBody, headers, recipients = null) {
-  const response = await fetch('/api/send-email', {
+  const response = await fetch(`${API_BASE}/api/send-email`, {
     method: 'POST',
     headers,
     body: JSON.stringify({ targetAlumniIds, activeUserId, customSubject, customBody, recipients })
@@ -148,7 +160,7 @@ export async function sendBatchReminders(targetAlumniIds, activeUserId, customSu
  * Mag-invite ng bagong system user at gumawa ng login credentials.
  */
 export async function inviteUserByEmail(email, role, activeUserId, headers) {
-  const response = await fetch('/api/invite-user', {
+  const response = await fetch(`${API_BASE}/api/invite-user`, {
     method: 'POST',
     headers,
     body: JSON.stringify({ email, role, activeUserId })
@@ -160,7 +172,7 @@ export async function inviteUserByEmail(email, role, activeUserId, headers) {
  * Baguhin ang status (read/unread) ng notification base sa notification ID.
  */
 export async function toggleNotificationRead(id, read, headers) {
-  const response = await fetch('/api/toggle-notification-read', {
+  const response = await fetch(`${API_BASE}/api/toggle-notification-read`, {
     method: 'POST',
     headers,
     body: JSON.stringify({ id, read })
@@ -172,10 +184,10 @@ export async function toggleNotificationRead(id, read, headers) {
  * Burahin ang isang system user account.
  */
 export async function deleteUser(userId, activeUserId, headers) {
-  const response = await fetch('/api/delete-user', {
+  const response = await fetch(`${API_BASE}/api/delete-user`, {
     method: 'POST',
     headers,
     body: JSON.stringify({ userId, activeUserId })
   });
   return handleResponse(response);
-}
+}
