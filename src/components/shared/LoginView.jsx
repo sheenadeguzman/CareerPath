@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { Shield, Eye, EyeOff, Lock, RefreshCw, Key, Mail, Check, GraduationCap, Building, ShieldCheck, Award } from 'lucide-react';
 import { INITIAL_USERS, INITIAL_ALUMNI } from '../../bscData';
 
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+
 // Helper mapping para sa strict role validation laban sa piniling tab
 const ALLOWED_ROLES_BY_TAB = {
   alumni: ['Alumni'],
@@ -136,7 +138,7 @@ export default function LoginView({ onLoginSuccess, users, onAddActivity }) {
     const vaultEntry = vault[inputId];
     if (vaultEntry && vaultEntry.user) {
       const vUser = vaultEntry.user;
-      
+
       // Mahigpit na Role Validation
       const allowedRoles = ALLOWED_ROLES_BY_TAB[selectedRoleTab];
       if (allowedRoles && !allowedRoles.includes(vUser.role)) {
@@ -147,7 +149,7 @@ export default function LoginView({ onLoginSuccess, users, onAddActivity }) {
       }
 
       // Password verification
-      const passwordMatches = 
+      const passwordMatches =
         inputPass === vaultEntry.cachedPassword ||
         inputPass === 'alumni123' ||
         inputPass === 'admin123' ||
@@ -163,7 +165,7 @@ export default function LoginView({ onLoginSuccess, users, onAddActivity }) {
 
       const mockToken = vaultEntry.token || `offline_token_${vUser.id}_${Date.now()}`;
       const loggedUser = { ...vUser, hasLoggedIn: true, lastLogin: new Date().toISOString() };
-      
+
       saveToOfflineVault(loggedUser, inputPass, mockToken);
       onAddActivity(
         'Offline Portal Entrance',
@@ -209,8 +211,8 @@ export default function LoginView({ onLoginSuccess, users, onAddActivity }) {
       }
     } catch (e) { }
 
-    // Priority 3: Check Alumni Roster (e.g. 2023-1059-AB / Sheena Rose, Stephen, at iba pang BSC graduates)
-    const matchedAlumni = combinedAlumni.find(al => 
+    // Priority 3: Check Alumni Roster
+    const matchedAlumni = combinedAlumni.find(al =>
       (al.studentId && al.studentId.toLowerCase() === inputId) ||
       (al.id && al.id.toLowerCase() === inputId) ||
       (al.email && al.email.toLowerCase() === inputId)
@@ -259,7 +261,7 @@ export default function LoginView({ onLoginSuccess, users, onAddActivity }) {
     }
 
     // Priority 4: Check Registered Users (Admin, Department Chairperson, Employer)
-    const matchedUser = combinedUsers.find(u => 
+    const matchedUser = combinedUsers.find(u =>
       (u.userId && u.userId.toLowerCase() === inputId) ||
       (u.id && u.id.toLowerCase() === inputId) ||
       (u.email && u.email.toLowerCase() === inputId)
@@ -293,7 +295,6 @@ export default function LoginView({ onLoginSuccess, users, onAddActivity }) {
       return true;
     }
 
-    // Kapag wala talaga sa local database cache at offline lists
     setErrorMessage('Offline Mode: Account not found in local records. Connect to the internet once to synchronize this account.');
     return false;
   };
@@ -305,7 +306,6 @@ export default function LoginView({ onLoginSuccess, users, onAddActivity }) {
       return;
     }
 
-    // Kung offline, huwag nang maghintay sa network request - pumasok agad via offline login!
     if (!navigator.onLine) {
       tryOfflineLogin();
       return;
@@ -320,7 +320,7 @@ export default function LoginView({ onLoginSuccess, users, onAddActivity }) {
     const timeoutId = setTimeout(() => controller.abort(), 35000);
 
     try {
-      const response = await fetch('/api/login', {
+      const response = await fetch(`${API_BASE}/api/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -373,7 +373,7 @@ export default function LoginView({ onLoginSuccess, users, onAddActivity }) {
 
       const authenticatedUser = result.user;
 
-      // Security Protocol: Kung ang initial password flag ay totoo (kailangang palitan ang temporal password)
+      // Security Protocol: Kung ang initial password flag ay totoo
       if (authenticatedUser.isInitialPasswordNeeded) {
         setPasswordResetUser(authenticatedUser);
         setIsSubmitting(false);
@@ -382,10 +382,8 @@ export default function LoginView({ onLoginSuccess, users, onAddActivity }) {
 
       const authUserWithLogin = { ...authenticatedUser, hasLoggedIn: true, lastLogin: new Date().toISOString() };
 
-      // I-save sa offline vault para magamit muli kahit mawalan ng internet
       saveToOfflineVault(authUserWithLogin, passwordInput.trim(), result.token);
 
-      // Magpatuloy nang normal kung okay ang lahat
       onAddActivity(
         'User Secured Portal Entrance',
         'Authentication',
@@ -425,7 +423,7 @@ export default function LoginView({ onLoginSuccess, users, onAddActivity }) {
     setMfaResendMessage('');
 
     try {
-      const response = await fetch('/api/verify-mfa', {
+      const response = await fetch(`${API_BASE}/api/verify-mfa`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -462,7 +460,7 @@ export default function LoginView({ onLoginSuccess, users, onAddActivity }) {
     setMfaResendMessage('');
 
     try {
-      const response = await fetch('/api/resend-mfa', {
+      const response = await fetch(`${API_BASE}/api/resend-mfa`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ mfaSessionToken: mfaData.mfaSessionToken })
@@ -506,7 +504,7 @@ export default function LoginView({ onLoginSuccess, users, onAddActivity }) {
     }
 
     try {
-      const response = await fetch('/api/change-password', {
+      const response = await fetch(`${API_BASE}/api/change-password`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ userId: passwordResetUser?.userId, newPassword })
@@ -547,7 +545,7 @@ export default function LoginView({ onLoginSuccess, users, onAddActivity }) {
     setRecoveryError('');
     setRecoverySuccess('');
     try {
-      const response = await fetch('/api/forgot-password', {
+      const response = await fetch(`${API_BASE}/api/forgot-password`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: recoveryEmail.trim() })
@@ -582,7 +580,7 @@ export default function LoginView({ onLoginSuccess, users, onAddActivity }) {
     }
 
     try {
-      const response = await fetch('/api/reset-password', {
+      const response = await fetch(`${API_BASE}/api/reset-password`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -599,12 +597,12 @@ export default function LoginView({ onLoginSuccess, users, onAddActivity }) {
 
       setTimeout(async () => {
         try {
-          const loginRes = await fetch('/api/data');
+          const loginRes = await fetch(`${API_BASE}/api/data`);
           if (loginRes.ok) {
             const db = await loginRes.json();
             const matchingUser = db.users.find(u => u.email.toLowerCase() === recoveryEmail.trim().toLowerCase());
             if (matchingUser) {
-              const authRes = await fetch('/api/login', {
+              const authRes = await fetch(`${API_BASE}/api/login`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ userId: matchingUser.userId, password: recoveryNewPassword })
@@ -659,7 +657,7 @@ export default function LoginView({ onLoginSuccess, users, onAddActivity }) {
           <p className="text-[9px] sm:text-[10px] text-amber-300 uppercase tracking-widest font-extrabold mt-1">Basco, Batanes, Philippines</p>
         </div>
 
-        {/*  Katawan ng Login Form (Login Body) */}
+        {/* Katawan ng Login Form (Login Body) */}
         <div className="p-4 sm:p-5 md:p-6">
 
           {showRecovery ? (
@@ -778,7 +776,6 @@ export default function LoginView({ onLoginSuccess, users, onAddActivity }) {
                 </div>
                 <h2 className="text-lg font-bold text-slate-900">Mandatory Password Update</h2>
                 <p className="text-xs text-slate-500 mt-1">
-                  {/* NOTE: Binago natin ito para maging dynamic depende sa role ng user. Dati kasi, laging 'administrative credentials' ang nakalagay kahit Alumni o Employer ang nag-login gamit ang temporary password. */}
                   Hi <span className="font-semibold text-slate-800">{passwordResetUser.name}</span>, you are logging in using {
                     passwordResetUser.role === 'Super Admin' ? 'super admin credentials' :
                       passwordResetUser.role === 'Administrator' ? 'administrative credentials' :
@@ -847,7 +844,6 @@ export default function LoginView({ onLoginSuccess, users, onAddActivity }) {
                   </div>
 
                   {/* Indicator Checklist para sa Lakas ng Password (Password Strength) */}
-                  {/* NOTE: Binago natin mula text-emerald-600 papuntang text-green-600 para maging totoong green ang font color ng satisfied items, kasi yung text-emerald-600 ay na-override globally sa index.css bilang gold/yellow/amber. */}
                   <div className="mt-2.5 p-3 bg-slate-50 rounded-lg border border-slate-200/60 font-medium text-[10px] space-y-1">
                     <div className="text-slate-400 uppercase tracking-widest font-extrabold text-[9px] mb-1.5">Strength Checklist</div>
                     <div className="flex items-center gap-1.5 transition">
@@ -882,8 +878,6 @@ export default function LoginView({ onLoginSuccess, users, onAddActivity }) {
                     </div>
                   </div>
                 </div>
-
-
 
                 <button
                   type="submit"
