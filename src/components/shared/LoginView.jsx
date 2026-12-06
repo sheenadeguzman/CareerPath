@@ -1,24 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { Shield, Eye, EyeOff, Lock, RefreshCw, Key, Mail, Check, GraduationCap, Building, ShieldCheck, Award } from 'lucide-react';
+import { Shield, Eye, EyeOff, Lock, RefreshCw, Key, Mail, Check } from 'lucide-react';
 import { INITIAL_USERS, INITIAL_ALUMNI } from '../../bscData';
 
 const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
-
-// Helper mapping para sa strict role validation laban sa piniling tab
-const ALLOWED_ROLES_BY_TAB = {
-  alumni: ['Alumni'],
-  admin: ['Administrator', 'Super Admin'],
-  chairperson: ['Department Chairperson'],
-  employer: ['Employer']
-};
-
-const getTabInfoForRole = (role) => {
-  if (role === 'Administrator' || role === 'Super Admin') return { tab: 'admin', label: 'Admin' };
-  if (role === 'Department Chairperson') return { tab: 'chairperson', label: 'Dept Chair' };
-  if (role === 'Employer') return { tab: 'employer', label: 'Employer' };
-  if (role === 'Alumni') return { tab: 'alumni', label: 'Alumni' };
-  return { tab: 'alumni', label: 'Alumni' };
-};
 
 // Vault helper para sa permanenteng offline multi-account authentication
 const saveToOfflineVault = (user, password, token) => {
@@ -44,12 +28,10 @@ const saveToOfflineVault = (user, password, token) => {
 };
 
 export default function LoginView({ onLoginSuccess, users, onAddActivity }) {
-  const [selectedRoleTab, setSelectedRoleTab] = useState('alumni');
   const [userIdInput, setUserIdInput] = useState('');
   const [passwordInput, setPasswordInput] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
-  const [suggestedTab, setSuggestedTab] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Workflow para sa pag-reset ng password sa unang pagkakataon na mag-login (first login reset workflow)
@@ -139,15 +121,6 @@ export default function LoginView({ onLoginSuccess, users, onAddActivity }) {
     if (vaultEntry && vaultEntry.user) {
       const vUser = vaultEntry.user;
 
-      // Mahigpit na Role Validation
-      const allowedRoles = ALLOWED_ROLES_BY_TAB[selectedRoleTab];
-      if (allowedRoles && !allowedRoles.includes(vUser.role)) {
-        const correctTab = getTabInfoForRole(vUser.role);
-        setSuggestedTab(correctTab);
-        setErrorMessage(`Access Denied: This account is registered as ${vUser.role}. Please select the "${correctTab.label}" tab to log in.`);
-        return false;
-      }
-
       // Password verification
       const passwordMatches =
         inputPass === vaultEntry.cachedPassword ||
@@ -187,14 +160,6 @@ export default function LoginView({ onLoginSuccess, users, onAddActivity }) {
                         (activeUser.id && activeUser.id.toLowerCase() === inputId) ||
                         (activeUser.email && activeUser.email.toLowerCase() === inputId);
         if (isMatch) {
-          const allowedRoles = ALLOWED_ROLES_BY_TAB[selectedRoleTab];
-          if (allowedRoles && !allowedRoles.includes(activeUser.role)) {
-            const correctTab = getTabInfoForRole(activeUser.role);
-            setSuggestedTab(correctTab);
-            setErrorMessage(`Access Denied: This account is registered as ${activeUser.role}. Please select the "${correctTab.label}" tab to log in.`);
-            return false;
-          }
-
           const mockToken = `offline_token_${activeUser.id}_${Date.now()}`;
           const loggedUser = { ...activeUser, hasLoggedIn: true, lastLogin: new Date().toISOString() };
           saveToOfflineVault(loggedUser, inputPass, mockToken);
@@ -219,13 +184,6 @@ export default function LoginView({ onLoginSuccess, users, onAddActivity }) {
     );
 
     if (matchedAlumni) {
-      if (selectedRoleTab !== 'alumni') {
-        const correctTab = getTabInfoForRole('Alumni');
-        setSuggestedTab(correctTab);
-        setErrorMessage(`Access Denied: This account is registered as Alumni. Please select the "${correctTab.label}" tab to log in.`);
-        return false;
-      }
-
       const cleanStudentId = matchedAlumni.studentId || matchedAlumni.id;
       const cleanName = matchedAlumni.name || [matchedAlumni.firstName, matchedAlumni.lastName].filter(Boolean).join(' ') || 'BSC Alumnus';
 
@@ -268,14 +226,6 @@ export default function LoginView({ onLoginSuccess, users, onAddActivity }) {
     );
 
     if (matchedUser) {
-      const allowedRoles = ALLOWED_ROLES_BY_TAB[selectedRoleTab];
-      if (allowedRoles && !allowedRoles.includes(matchedUser.role)) {
-        const correctTab = getTabInfoForRole(matchedUser.role);
-        setSuggestedTab(correctTab);
-        setErrorMessage(`Access Denied: This account is registered as ${matchedUser.role}. Please select the "${correctTab.label}" tab to log in.`);
-        return false;
-      }
-
       if (inputPass.length < 6) {
         setErrorMessage('Offline Mode: Password must be at least 6 characters.');
         return false;
@@ -313,7 +263,6 @@ export default function LoginView({ onLoginSuccess, users, onAddActivity }) {
 
     setIsSubmitting(true);
     setErrorMessage('');
-    setSuggestedTab(null);
 
     let fetchSuccessful = false;
     const controller = new AbortController();
@@ -325,8 +274,7 @@ export default function LoginView({ onLoginSuccess, users, onAddActivity }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           userId: userIdInput.trim(),
-          password: passwordInput.trim(),
-          roleTab: selectedRoleTab
+          password: passwordInput.trim()
         }),
         signal: controller.signal
       });
@@ -335,25 +283,11 @@ export default function LoginView({ onLoginSuccess, users, onAddActivity }) {
       if (!response.ok) {
         const errData = await response.json().catch(() => ({}));
         fetchSuccessful = true;
-        if (errData.suggestedTab) {
-          setSuggestedTab(errData.suggestedTab);
-        }
         throw new Error(errData.error || 'Login failed');
       }
 
       fetchSuccessful = true;
       const result = await response.json();
-
-      // Client-side verification bilang double security check
-      const checkUser = result.user;
-      const allowedRoles = ALLOWED_ROLES_BY_TAB[selectedRoleTab];
-      if (checkUser && checkUser.role && allowedRoles && !allowedRoles.includes(checkUser.role)) {
-        const correctTab = getTabInfoForRole(checkUser.role);
-        setSuggestedTab(correctTab);
-        setErrorMessage(`Access Denied: This account is registered as ${checkUser.role}. Please select the "${correctTab.label}" tab to log in.`);
-        setIsSubmitting(false);
-        return;
-      }
 
       // Kung kailangan ng Email OTP Two-Factor Authentication
       if (result.requireMfa) {
@@ -1017,136 +951,19 @@ export default function LoginView({ onLoginSuccess, users, onAddActivity }) {
                 <div className="h-0.5 w-12 bg-amber-500 mx-auto mt-2" />
               </div>
 
-              {/* Segmented Role Tabs (4 Roles: Alumni, Admin, Dept Chair, Employer) */}
-              <div className="bg-slate-100 p-1 rounded-xl grid grid-cols-4 gap-1 border border-slate-200/80 shadow-inner">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedRoleTab('alumni');
-                    setErrorMessage('');
-                    setSuggestedTab(null);
-                  }}
-                  className={`py-2 px-1 rounded-lg text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 transition-all duration-200 cursor-pointer ${
-                    selectedRoleTab === 'alumni'
-                      ? 'bg-white text-[#7c191e] shadow-xs border border-slate-200/80 font-extrabold'
-                      : 'text-slate-500 hover:text-slate-800 hover:bg-slate-200/50'
-                  }`}
-                >
-                  <GraduationCap className="w-3.5 h-3.5 shrink-0" />
-                  <span className="truncate">Alumni</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedRoleTab('admin');
-                    setErrorMessage('');
-                    setSuggestedTab(null);
-                  }}
-                  className={`py-2 px-1 rounded-lg text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 transition-all duration-200 cursor-pointer ${
-                    selectedRoleTab === 'admin'
-                      ? 'bg-white text-[#7c191e] shadow-xs border border-slate-200/80 font-extrabold'
-                      : 'text-slate-500 hover:text-slate-800 hover:bg-slate-200/50'
-                  }`}
-                >
-                  <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-                  <span className="truncate">Admin</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedRoleTab('chairperson');
-                    setErrorMessage('');
-                    setSuggestedTab(null);
-                  }}
-                  className={`py-2 px-1 rounded-lg text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 transition-all duration-200 cursor-pointer ${
-                    selectedRoleTab === 'chairperson'
-                      ? 'bg-white text-[#7c191e] shadow-xs border border-slate-200/80 font-extrabold'
-                      : 'text-slate-500 hover:text-slate-800 hover:bg-slate-200/50'
-                  }`}
-                >
-                  <Award className="w-3.5 h-3.5 shrink-0" />
-                  <span className="truncate">Dept Chair</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedRoleTab('employer');
-                    setErrorMessage('');
-                    setSuggestedTab(null);
-                  }}
-                  className={`py-2 px-1 rounded-lg text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 transition-all duration-200 cursor-pointer ${
-                    selectedRoleTab === 'employer'
-                      ? 'bg-white text-[#7c191e] shadow-xs border border-slate-200/80 font-extrabold'
-                      : 'text-slate-500 hover:text-slate-800 hover:bg-slate-200/50'
-                  }`}
-                >
-                  <Building className="w-3.5 h-3.5 shrink-0" />
-                  <span className="truncate">Employer</span>
-                </button>
-              </div>
-
-              {/* Dynamic Contextual Helper Banner */}
-              <div className="text-[11px] text-center text-slate-600 font-medium bg-slate-50 py-1.5 px-3 rounded-lg border border-slate-200/60 flex items-center justify-center gap-1.5">
-                {selectedRoleTab === 'alumni' && (
-                  <>
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
-                    <span>For BSC graduates updating tracer records &amp; finding jobs</span>
-                  </>
-                )}
-                {selectedRoleTab === 'admin' && (
-                  <>
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#7c191e] shrink-0"></span>
-                    <span>For Portal Administrators &amp; Institutional Managers</span>
-                  </>
-                )}
-                {selectedRoleTab === 'chairperson' && (
-                  <>
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0"></span>
-                    <span>For Department Chairs auditing curriculum &amp; program analytics</span>
-                  </>
-                )}
-                {selectedRoleTab === 'employer' && (
-                  <>
-                    <span className="w-1.5 h-1.5 rounded-full bg-blue-500 shrink-0"></span>
-                    <span>For industry partner companies posting vacancies &amp; recruiting talent</span>
-                  </>
-                )}
-              </div>
-
               {errorMessage && (
-                <div role="alert" className="p-3 bg-red-50 text-red-700 border border-red-200 rounded-xl text-xs font-medium space-y-2 shadow-xs animate-shake">
+                <div role="alert" className="p-3 bg-red-50 text-red-700 border border-red-200 rounded-xl text-xs font-medium shadow-xs animate-shake">
                   <div className="flex items-start gap-2">
                     <Shield className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
                     <span className="leading-relaxed font-semibold">{errorMessage}</span>
                   </div>
-                  {suggestedTab && (
-                    <div className="pt-1 pl-6">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSelectedRoleTab(suggestedTab.tab);
-                          setErrorMessage('');
-                          setSuggestedTab(null);
-                        }}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#7c191e] hover:bg-[#5b1216] text-white rounded-lg text-[11px] font-bold tracking-wide transition shadow-sm cursor-pointer"
-                      >
-                        Switch to "{suggestedTab.label}" tab &rarr;
-                      </button>
-                    </div>
-                  )}
                 </div>
               )}
 
               <form onSubmit={handleLoginSubmit} className="space-y-4" autoComplete="off">
                 <div>
                   <label htmlFor="user-id-input" className="block text-xs font-semibold text-slate-600 mb-1">
-                    {selectedRoleTab === 'alumni' && 'Student ID'}
-                    {selectedRoleTab === 'admin' && 'Admin Username or Email'}
-                    {selectedRoleTab === 'chairperson' && 'Chairperson Username or Email'}
-                    {selectedRoleTab === 'employer' && 'Company Email or Employer Username'}
+                    Student ID, Username, or Email
                   </label>
                   <input
                     id="user-id-input"
@@ -1155,15 +972,7 @@ export default function LoginView({ onLoginSuccess, users, onAddActivity }) {
                     autoComplete="off"
                     value={userIdInput}
                     onChange={(e) => setUserIdInput(e.target.value)}
-                    placeholder={
-                      selectedRoleTab === 'alumni'
-                        ? 'Enter Student ID (e.g. 2020-0123-AB)'
-                        : selectedRoleTab === 'admin'
-                        ? 'Enter Admin Username or Email (e.g. admin)'
-                        : selectedRoleTab === 'chairperson'
-                        ? 'Enter Chair Username (e.g. chair_ict, chair_htm)'
-                        : 'Enter Company Email or Username (e.g. hr@company.com)'
-                    }
+                    placeholder="Enter Student ID, Username, or Email"
                     className="w-full bg-slate-50 focus:bg-white focus:ring-2 focus:ring-emerald-500 border border-slate-200 rounded-lg p-2.5 text-xs text-slate-800 font-medium"
                   />
                 </div>

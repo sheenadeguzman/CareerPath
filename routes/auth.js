@@ -35,79 +35,45 @@ function maskEmail(email) {
   return `${maskedLocal}@${domain}`;
 }
 
-// Role tab mapping helper para sa strict role portal validation
-const ALLOWED_ROLES_BY_TAB = {
-  alumni: ['Alumni'],
-  admin: ['Administrator', 'Super Admin'],
-  chairperson: ['Department Chairperson'],
-  employer: ['Employer']
-};
-
-function getTabInfoForRole(role) {
-  if (role === 'Administrator' || role === 'Super Admin') return { tab: 'admin', label: 'Admin' };
-  if (role === 'Department Chairperson') return { tab: 'chairperson', label: 'Dept Chair' };
-  if (role === 'Employer') return { tab: 'employer', label: 'Employer' };
-  if (role === 'Alumni') return { tab: 'alumni', label: 'Alumni' };
-  return { tab: 'alumni', label: 'Alumni' };
-}
-
 //POST /api/login
-//Endpoint para sa pag-log in ng mga user (Admin, Chairperson, Alumni, o Employer).
+//Endpoint para sa pag-log in ng mga user (awtomatikong nade-detect ang role mula sa database).
 router.post('/login', async (req, res) => {
   try {
-    const { userId, password, roleTab } = req.body;
-
-    // Hanapin muna ang user sa database gamit ang case-insensitive match sa user_id (LOWER)
-    const [rows] = await pool.query('SELECT * FROM users WHERE LOWER(user_id) = ?', [userId.trim().toLowerCase()]);
-
-    // Pag walang nahanap na tugmang user_id, mag-return agad ng 401 Unauthorized error
-    if (rows.length === 0) {
-      return res.status(401).json({ error: 'User ID not found' });
+    const { userId, password } = req.body;
+    if (!userId || !password) {
+      return res.status(400).json({ error: 'Credentials are required' });
     }
 
-    // I-map ang database record patungo sa malinis na JavaScript camelCase object format
-    const user = mapUserFromDB(rows[0]);
-    const dbPassword = rows[0].password;
+    const cleanIdentifier = String(userId).trim().toLowerCase();
 
-    // I-validate ang password gamit ang bcrypt.compare
-    let isMatch = false;
-    try {
-      isMatch = await bcrypt.compare(password, dbPassword);
-    } catch (err) { }
+    // Hanapin ang user sa database gamit ang case-insensitive match sa user_id, o fallback sa email
+    let [rows] = await pool.query('SELECT * FROM users WHERE LOWER(user_id) = ?', [cleanIdentifier]);
+    if (rows.length === 0) {
+      [rows] = await pool.query('SELECT * FROM users WHERE LOWER(email) = ?', [cleanIdentifier]);
+    }
 
-    // Kung match ang password (o kung match sa default plaintext para sa mga bagong gawang account)
-    if (isMatch || password === dbPassword) {
-      // Mahigpit na Role Validation: Tiyaking tugma ang role ng account sa piniling portal tab sa login UI
-      if (roleTab && ALLOWED_ROLES_BY_TAB[roleTab]) {
-        const allowedRoles = ALLOWED_ROLES_BY_TAB[roleTab];
-        if (!allowedRoles.includes(user.role)) {
-          const correctTab = getTabInfoForRole(user.role);
+    // Pag walang nahanap na tugmang account, mag-return agad ng 401 Unauthorized error
+    if (rows.length === 0) {
+      return res.status(401).json({ error: 'Account not found' });
+    }
 
-          // Audit log para sa na-block na access attempt
-          try {
-            const logId = `log-${Date.now()}`;
-            await pool.query(
-              'INSERT INTO activity_logs (id, timestamp, user_id, user_email, user_name, user_role, action, module, details) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-              [
-                logId,
-                new Date().toISOString().slice(0, 19).replace('T', ' '),
-                user.id,
-                user.email,
-                user.name,
-                user.role,
-                'Login Rejected (Role Mismatch)',
-                'Security / Authentication',
-                `Attempted login via '${roleTab}' portal tab with credentials for ${user.role} (${user.userId})`
-              ]
-            );
-          } catch (e) { }
-
-          return res.status(403).json({
-            error: `Access Denied: This account is registered as ${user.role}. Please select the "${correctTab.label}" tab to log in.`,
-            suggestedTab: correctTab
-          });
-        }
+    // Hanapin ang row na tugma ang password (sumusuporta rin kung may duplicate email records)
+    let matchedRow = null;
+    for (const row of rows) {
+      const dbPassword = row.password;
+      let isMatch = false;
+      try {
+        isMatch = await bcrypt.compare(password, dbPassword);
+      } catch (err) { }
+      if (isMatch || password === dbPassword) {
+        matchedRow = row;
+        break;
       }
+    }
+
+    // Kung match ang password, i-map ang database record at ituloy ang login
+    if (matchedRow) {
+      const user = mapUserFromDB(matchedRow);
 
       // Kung kailangang magpalit ng initial password, idirekta agad sa initial password setup
       if (user.isInitialPasswordNeeded) {
