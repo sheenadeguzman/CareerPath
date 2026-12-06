@@ -73,7 +73,7 @@ const getHeatGlowColor = (pct) => {
  * @param {Array} props.alumniList - Kumpletong listahan ng mga graduates sa system.
  * @param {Object} props.activeUser - Detalye ng kasalukuyang logged-in user para sa role-based page locks.
  */
-export default function ReportsView({ alumniList, activeUser }) {
+export default function ReportsView({ alumniList, activeUser, onTriggerEmail }) {
   // Flag para malaman kung ang kasalukuyang session ay naka-lock sa partikular na Department Chairperson
   const isChairperson = activeUser?.role === 'Department Chairperson';
   const chairDept = activeUser?.program || '';
@@ -1538,6 +1538,7 @@ export default function ReportsView({ alumniList, activeUser }) {
       <CohortAlumniModal
         cohort={activeCohort}
         onClose={() => setActiveCohort(null)}
+        onTriggerEmail={onTriggerEmail}
       />
 
     </div>

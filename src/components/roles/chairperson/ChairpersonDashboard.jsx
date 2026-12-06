@@ -33,7 +33,8 @@ export default function ChairpersonDashboard({
   alumni = [], 
   activeUser, 
   jobPostings = [], 
-  onNavigate 
+  onNavigate,
+  onTriggerEmail
 }) {
   // Nililimitahan ang criteria ng departamento base sa program profile ng aktibong chairperson.
   // Gagamit ng dynamic mapping (DEPARTMENT_TO_PROGRAMS) para masakop ang maramihang programs ng kaniyang department.
@@ -724,6 +725,7 @@ export default function ChairpersonDashboard({
       <CohortAlumniModal
         cohort={activeCohort}
         onClose={() => setActiveCohort(null)}
+        onTriggerEmail={onTriggerEmail}
         onOpenDirectory={onNavigate ? () => { setActiveCohort(null); onNavigate('Alumni'); } : undefined}
       />
     </div>

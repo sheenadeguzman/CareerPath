@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { X, Search, Eye, CheckCircle2, Clock, AlertCircle, GraduationCap, ArrowUpRight } from 'lucide-react';
+import { X, Search, Eye, CheckCircle2, Clock, AlertCircle, GraduationCap, ArrowUpRight, Mail, Loader2 } from 'lucide-react';
 import AlumniProfileModal from '../AlumniProfileModal';
 import { calculateProfileCompleteness } from '../../../utils/tracerCompleteness';
 
@@ -24,13 +24,15 @@ const TONE_STYLES = {
   }
 };
 
-export default function CohortAlumniModal({ cohort, onClose, onOpenDirectory }) {
+export default function CohortAlumniModal({ cohort, onClose, onOpenDirectory, onTriggerEmail }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedAlumni, setSelectedAlumni] = useState(null);
+  const [sendingIds, setSendingIds] = useState({});
 
   useEffect(() => {
     setSearchQuery('');
     setSelectedAlumni(null);
+    setSendingIds({});
   }, [cohort]);
 
   useEffect(() => {
@@ -65,6 +67,54 @@ export default function CohortAlumniModal({ cohort, onClose, onOpenDirectory }) 
       return 'Not Yet Answered';
     }
     return al.employmentStatus;
+  };
+
+  const handleSendReminder = async (e, al) => {
+    e.stopPropagation();
+    if (!onTriggerEmail || sendingIds[al.studentId]) return;
+    setSendingIds((prev) => ({ ...prev, [al.studentId]: true }));
+    try {
+      await onTriggerEmail(al.studentId);
+    } finally {
+      setSendingIds((prev) => {
+        const next = { ...prev };
+        delete next[al.studentId];
+        return next;
+      });
+    }
+  };
+
+  const renderActionButtons = (al, progress) => {
+    const isSending = Boolean(sendingIds[al.studentId]);
+    return (
+      <div className="inline-flex items-center justify-end gap-1.5">
+        {progress < 100 && onTriggerEmail && (
+          <button
+            type="button"
+            disabled={isSending}
+            onClick={(e) => handleSendReminder(e, al)}
+            title="Send email reminder to complete profile"
+            aria-label={`Send reminder to ${al.name}`}
+            className="px-2.5 py-1.5 bg-amber-500/10 text-amber-700 hover:bg-amber-500/20 disabled:opacity-60 rounded-lg text-[10px] font-bold transition-colors inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+          >
+            {isSending ? <Loader2 className="w-3 h-3 animate-spin" /> : <Mail className="w-3 h-3" />}
+            {isSending ? 'Sending...' : 'Send Reminder'}
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            setSelectedAlumni(al);
+          }}
+          title="View profile"
+          aria-label={`View ${al.name}`}
+          className="inline-flex items-center justify-center p-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-[#7c191e] hover:text-white transition-colors cursor-pointer shrink-0"
+        >
+          <Eye className="w-4 h-4" />
+        </button>
+      </div>
+    );
   };
 
   return (
@@ -164,18 +214,7 @@ export default function CohortAlumniModal({ cohort, onClose, onOpenDirectory }) 
                             <p className="text-sm font-bold text-slate-800 truncate">{al.name}</p>
                             <p className="text-[11px] font-mono text-slate-500">{al.studentId}</p>
                           </div>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setSelectedAlumni(al);
-                            }}
-                            title="View profile"
-                            aria-label={`View ${al.name}`}
-                            className="p-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-[#7c191e] hover:text-white transition-colors shrink-0"
-                          >
-                            <Eye className="w-4 h-4" />
-                          </button>
+                          {renderActionButtons(al, progress)}
                         </div>
                         <p className="text-xs text-slate-600">
                           {al.program || 'Unassigned Program'} · Class of {al.yearGraduated || 'N/A'}
@@ -244,18 +283,7 @@ export default function CohortAlumniModal({ cohort, onClose, onOpenDirectory }) 
                               </span>
                             </td>
                             <td className="py-3 px-4 text-right whitespace-nowrap">
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setSelectedAlumni(al);
-                                }}
-                                title="View profile"
-                                aria-label={`View ${al.name}`}
-                                className="inline-flex items-center justify-center p-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-[#7c191e] hover:text-white transition-colors cursor-pointer"
-                              >
-                                <Eye className="w-4 h-4" />
-                              </button>
+                              {renderActionButtons(al, progress)}
                             </td>
                           </tr>
                         );

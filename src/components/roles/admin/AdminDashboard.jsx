@@ -86,7 +86,8 @@ export default function AdminDashboard({
   jobPostings = [], 
   logs = [], 
   onNavigate, 
-  userName 
+  userName,
+  onTriggerEmail
 }) {
   // Mga lokal na state para sa interactivity
   const [hoveredInstSegment, setHoveredInstSegment] = useState(null); // Aktibong segment sa donut chart kapag tinapatan ng cursor
@@ -997,6 +998,7 @@ export default function AdminDashboard({
       <CohortAlumniModal
         cohort={activeCohort}
         onClose={() => setActiveCohort(null)}
+        onTriggerEmail={onTriggerEmail}
         onOpenDirectory={onNavigate ? () => { setActiveCohort(null); onNavigate('Alumni'); } : undefined}
       />
     </div>

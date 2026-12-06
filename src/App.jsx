@@ -328,6 +328,7 @@ export default function App() {
                 onNavigate={setCurrentTab}
                 userName={activeUser.name}
                 activeUser={activeUser}
+                onTriggerEmail={handleTriggerSingleEmailNudge}
               />
             )}
 
@@ -405,6 +406,7 @@ export default function App() {
               <ReportsView
                 alumniList={scopedAlumniList}
                 activeUser={activeUser}
+                onTriggerEmail={handleTriggerSingleEmailNudge}
               />
             )}
 

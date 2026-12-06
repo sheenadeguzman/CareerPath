@@ -17,7 +17,8 @@ export default function DashboardView({
   logs = [], 
   onNavigate, 
   userName = '',
-  activeUser
+  activeUser,
+  onTriggerEmail
 }) {
   // Kukuha ng role para malaman kung aling dashboard view ang dapat i-render
   const role = activeUser?.role || 'Administrator';
@@ -53,6 +54,7 @@ export default function DashboardView({
           activeUser={activeUser}
           jobPostings={jobPostings}
           onNavigate={onNavigate}
+          onTriggerEmail={onTriggerEmail}
         />
       )}
       
@@ -65,6 +67,7 @@ export default function DashboardView({
           logs={logs}
           onNavigate={onNavigate}
           userName={userName}
+          onTriggerEmail={onTriggerEmail}
         />
       )}
     </div>
