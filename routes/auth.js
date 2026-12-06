@@ -6,7 +6,7 @@
 import express from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { pool } from '../db.js';
+import { pool, encrypt } from '../db.js';
 import { mapUserFromDB } from '../mappers.js';
 import { transporter } from './mailer.js';
 import { authenticateToken } from './middleware.js';
@@ -683,6 +683,118 @@ router.post('/update-username', authenticateToken, async (req, res) => {
     });
   } catch (err) {
     console.error('Update username error:', err);
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
+
+/**
+ * Validates that a provided avatar value is empty/null, a safe http(s)/relative URL,
+ * or a raster Base64 data URL within size limits.
+ */
+function sanitizeAvatarInput(avatar) {
+  if (avatar === null || avatar === undefined || String(avatar).trim() === '') {
+    return null;
+  }
+  const trimmed = String(avatar).trim();
+  if (trimmed.length > 2000000) {
+    return { error: 'Profile image payload is too large. Please upload a smaller image.' };
+  }
+  if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(trimmed)) {
+    return trimmed;
+  }
+  if (/^https?:\/\/\S+$/i.test(trimmed) || /^\/assets\/\S+$/i.test(trimmed)) {
+    return trimmed;
+  }
+  return { error: 'Invalid profile picture format. Use PNG, JPG, WEBP, GIF, or an HTTPS image URL.' };
+}
+
+// POST /api/update-profile
+// Endpoint para i-update ang pangalan, email, at profile picture (avatar) ng naka-login na user (Admin, Super Admin, Employer, Chairperson, Alumni) sa database.
+router.post('/update-profile', authenticateToken, async (req, res) => {
+  try {
+    const activeUserId = req.user.id;
+    const { name, email, avatar } = req.body;
+
+    const trimmedName = String(name || '').trim();
+    const trimmedEmail = String(email || '').trim();
+
+    if (!trimmedName) {
+      return res.status(400).json({ error: 'Full name cannot be empty.' });
+    }
+    if (trimmedName.length > 120) {
+      return res.status(400).json({ error: 'Full name must be 120 characters or fewer.' });
+    }
+    if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      return res.status(400).json({ error: 'Please enter a valid email address.' });
+    }
+
+    const sanitizedAvatar = sanitizeAvatarInput(avatar);
+    if (sanitizedAvatar && typeof sanitizedAvatar === 'object' && sanitizedAvatar.error) {
+      return res.status(400).json({ error: sanitizedAvatar.error });
+    }
+
+    const [userRows] = await pool.query('SELECT * FROM users WHERE id = ?', [activeUserId]);
+    if (userRows.length === 0) {
+      return res.status(404).json({ error: 'User not found.' });
+    }
+
+    const currentUser = mapUserFromDB(userRows[0]);
+
+    if (trimmedEmail.toLowerCase() !== (currentUser.email || '').toLowerCase()) {
+      const [existingEmailRows] = await pool.query(
+        'SELECT id FROM users WHERE LOWER(email) = ? AND id != ?',
+        [trimmedEmail.toLowerCase(), activeUserId]
+      );
+      if (existingEmailRows.length > 0) {
+        return res.status(400).json({ error: 'That email address is already linked to another account.' });
+      }
+    }
+
+    await pool.query(
+      'UPDATE users SET name = ?, email = ?, avatar = ? WHERE id = ?',
+      [encrypt(trimmedName), trimmedEmail, sanitizedAvatar, activeUserId]
+    );
+
+    const changedParts = [];
+    if (trimmedName !== currentUser.name) changedParts.push('name');
+    if (trimmedEmail !== currentUser.email) changedParts.push('email');
+    if ((sanitizedAvatar || null) !== (currentUser.avatar || null)) changedParts.push('profile picture');
+
+    const logId = `log-${Date.now()}`;
+    await pool.query(
+      'INSERT INTO activity_logs (id, timestamp, user_id, user_email, user_name, user_role, action, module, details) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      [
+        logId,
+        new Date().toISOString().slice(0, 19).replace('T', ' '),
+        currentUser.id,
+        trimmedEmail,
+        trimmedName,
+        currentUser.role,
+        'Updated Account Profile',
+        'Account Settings',
+        changedParts.length > 0
+          ? `User updated ${changedParts.join(', ')}.`
+          : 'User saved account profile settings.'
+      ]
+    );
+
+    const [updatedRows] = await pool.query('SELECT * FROM users WHERE id = ?', [activeUserId]);
+    const updatedUser = mapUserFromDB(updatedRows[0]);
+
+    const token = jwt.sign(
+      { id: updatedUser.id, userId: updatedUser.userId, role: updatedUser.role, email: updatedUser.email },
+      JWT_SECRET,
+      { expiresIn: '24h' }
+    );
+
+    res.json({
+      success: true,
+      message: 'Profile details and photo updated successfully!',
+      user: updatedUser,
+      token
+    });
+  } catch (err) {
+    console.error('Update profile error:', err);
     res.status(500).json({ error: 'Internal Server Error' });
   }
 });

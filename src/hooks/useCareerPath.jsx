@@ -997,6 +997,18 @@ export function useCareerPath() {
   const handleUpdateUserSession = (updatedUser, newToken) => {
     setActiveUser(updatedUser);
     sessionStorage.setItem('careerpath_user', JSON.stringify(updatedUser));
+    if (updatedUser?.id) {
+      setUsers(prev => prev.map(u => (u.id === updatedUser.id ? { ...u, ...updatedUser } : u)));
+    }
+    if (updatedUser?.role === 'Alumni' && updatedUser?.userId) {
+      setAlumniList(prev =>
+        prev.map(a =>
+          a.studentId === updatedUser.userId
+            ? { ...a, avatar: updatedUser.avatar ?? a.avatar, email: updatedUser.email || a.email }
+            : a
+        )
+      );
+    }
     if (newToken) {
       setToken(newToken);
       sessionStorage.setItem('careerpath_token', newToken);

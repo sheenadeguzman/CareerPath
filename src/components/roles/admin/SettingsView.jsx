@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { 
   Search, ChevronRight, User, Bell, Lock, HelpCircle, Info, 
-  ArrowLeft, Check, Save, Camera, Mail, Eye, EyeOff, ShieldCheck, Shield, RefreshCw, Clock
+  ArrowLeft, Check, Save, Camera, Mail, Eye, EyeOff, ShieldCheck, Shield, RefreshCw, Clock,
+  Upload, Trash2, AlertCircle, Loader2
 } from 'lucide-react';
 
 const MOCK_AVATARS = [
@@ -10,6 +11,63 @@ const MOCK_AVATARS = [
   'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?auto=format&fit=crop&q=80&w=120',
   'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&q=80&w=120'
 ];
+
+const ALLOWED_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp', 'image/gif'];
+
+function resizeAvatarFile(file) {
+  return new Promise((resolve, reject) => {
+    if (!file || !ALLOWED_IMAGE_TYPES.includes(file.type)) {
+      reject(new Error('Please select a PNG, JPG, WEBP, or GIF image.'));
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      reject(new Error('Image must be smaller than 10MB.'));
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Failed to read image file.'));
+    reader.onload = (event) => {
+      const dataUrl = event.target?.result;
+      if (typeof dataUrl !== 'string') {
+        reject(new Error('Invalid image file contents.'));
+        return;
+      }
+
+      const img = new Image();
+      img.onerror = () => {
+        if (file.size <= 500 * 1024) {
+          resolve(dataUrl);
+        } else {
+          reject(new Error('Unable to process this image. Please choose another PNG or JPG file.'));
+        }
+      };
+      img.onload = () => {
+        const maxSide = 320;
+        const scale = Math.min(1, maxSide / Math.max(img.width || maxSide, img.height || maxSide));
+        const width = Math.max(1, Math.round((img.width || maxSide) * scale));
+        const height = Math.max(1, Math.round((img.height || maxSide) * scale));
+
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(dataUrl);
+          return;
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+        const outputType = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+        const compressed = outputType === 'image/png'
+          ? canvas.toDataURL('image/png')
+          : canvas.toDataURL('image/jpeg', 0.86);
+        resolve(compressed.length > 1500000 ? canvas.toDataURL('image/jpeg', 0.8) : compressed);
+      };
+      img.src = dataUrl;
+    };
+    reader.readAsDataURL(file);
+  });
+}
 
 export default function SettingsView({ activeUser, setActiveUser, onUpdateSession }) {
   // Navigation stack state
@@ -22,6 +80,8 @@ export default function SettingsView({ activeUser, setActiveUser, onUpdateSessio
   const [showOldPass, setShowOldPass] = useState(false);
   const [showNewPass, setShowNewPass] = useState(false);
   const [showAvatarSelector, setShowAvatarSelector] = useState(false);
+  const [isProcessingPhoto, setIsProcessingPhoto] = useState(false);
+  const [profileError, setProfileError] = useState('');
 
   const [usernameInput, setUsernameInput] = useState(activeUser?.userId || '');
   const [isUpdatingUsername, setIsUpdatingUsername] = useState(false);
@@ -34,6 +94,12 @@ export default function SettingsView({ activeUser, setActiveUser, onUpdateSessio
     if (activeUser) {
       setUsernameInput(activeUser.userId || '');
       setMfaEnabled(!!activeUser.mfaEnabled);
+      setProfileForm(prev => ({
+        ...prev,
+        name: activeUser.name || prev.name,
+        email: activeUser.email || prev.email,
+        avatar: activeUser.avatar || ''
+      }));
     }
   }, [activeUser]);
 
@@ -82,14 +148,14 @@ export default function SettingsView({ activeUser, setActiveUser, onUpdateSessio
   // Help & Support Ticket State
   const [supportTicket, setSupportTicket] = useState({ subject: '', message: '' });
 
-  // Initial State Load from LocalStorage (Universal Settings Persistence)
+  // Initial State Load synced from activeUser so accounts never share stale avatars
   const [profileForm, setProfileForm] = useState(() => {
     return {
-      name: localStorage.getItem('careerpath_name') || activeUser?.name || 'Juan Dela Cruz',
-      email: localStorage.getItem('careerpath_email') || activeUser?.email || 'user@bsc.edu.ph',
+      name: activeUser?.name || '',
+      email: activeUser?.email || '',
       phone: localStorage.getItem('careerpath_phone') || '+63 912 345 6789',
       timezone: 'Asia/Manila (GMT+8)',
-      avatar: localStorage.getItem('careerpath_avatar') || activeUser?.avatar || MOCK_AVATARS[0],
+      avatar: activeUser?.avatar || '',
       fontSize: localStorage.getItem('careerpath_font_size') || 'Normal'
     };
   });
@@ -148,34 +214,74 @@ export default function SettingsView({ activeUser, setActiveUser, onUpdateSessio
   };
   const strength = getPasswordStrength(passwordForm.newPassword);
 
+  const handleAvatarFileChange = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    setProfileError('');
+    setIsProcessingPhoto(true);
+    try {
+      const processedAvatar = await resizeAvatarFile(file);
+      setProfileForm(prev => ({ ...prev, avatar: processedAvatar }));
+      setShowAvatarSelector(false);
+    } catch (err) {
+      setProfileError(err.message || 'Failed to load image.');
+    } finally {
+      setIsProcessingPhoto(false);
+    }
+  };
+
   // Submit Operations
-  const handleProfileSubmit = (e) => {
+  const handleProfileSubmit = async (e) => {
     e.preventDefault();
+    setProfileError('');
     setIsSaving(true);
 
-    localStorage.setItem('careerpath_name', profileForm.name);
-    localStorage.setItem('careerpath_email', profileForm.email);
     localStorage.setItem('careerpath_phone', profileForm.phone);
-    localStorage.setItem('careerpath_avatar', profileForm.avatar);
     localStorage.setItem('careerpath_font_size', profileForm.fontSize);
+    localStorage.removeItem('careerpath_name');
+    localStorage.removeItem('careerpath_email');
+    localStorage.removeItem('careerpath_avatar');
 
-    if (setActiveUser && activeUser) {
-      const updatedUser = { 
-        ...activeUser, 
-        name: profileForm.name, 
-        email: profileForm.email, 
-        avatar: profileForm.avatar 
-      };
-      setActiveUser(updatedUser);
-      sessionStorage.setItem('careerpath_user', JSON.stringify(updatedUser));
-    }
+    try {
+      const token = sessionStorage.getItem('careerpath_token');
+      const response = await fetch('/api/update-profile', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+        },
+        body: JSON.stringify({
+          name: profileForm.name.trim(),
+          email: profileForm.email.trim(),
+          avatar: profileForm.avatar ? profileForm.avatar.trim() : null
+        })
+      });
 
-    setTimeout(() => {
-      setIsSaving(false);
-      setShowStatus('Profile details updated successfully!');
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.success) {
+        throw new Error(result.error || `Failed to update profile (status ${response.status}).`);
+      }
+
+      if (onUpdateSession) {
+        onUpdateSession(result.user, result.token);
+      } else if (setActiveUser && result.user) {
+        setActiveUser(result.user);
+        sessionStorage.setItem('careerpath_user', JSON.stringify(result.user));
+        if (result.token) {
+          sessionStorage.setItem('careerpath_token', result.token);
+        }
+      }
+
+      setShowStatus(result.message || 'Profile details and photo updated successfully!');
       setTimeout(() => setShowStatus(''), 4500);
       setCurrentView('main');
-    }, 1000);
+    } catch (err) {
+      setProfileError(err.message || 'Failed to save profile changes.');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleUpdateUsername = async (e) => {
@@ -422,41 +528,121 @@ export default function SettingsView({ activeUser, setActiveUser, onUpdateSessio
           </div>
 
           <div className="p-6 space-y-5">
+            {profileError && (
+              <div role="alert" className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{profileError}</span>
+              </div>
+            )}
+
             {/* Avatar block */}
             <div className="text-center space-y-3 relative">
-              <div className="relative w-20 h-20 mx-auto">
-                <img src={profileForm.avatar} alt="avatar" className="w-20 h-20 rounded-full object-cover border border-slate-200 shadow-xs dark:border-slate-700" />
+              <input
+                id="settings-avatar-upload"
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/gif"
+                className="hidden"
+                onChange={handleAvatarFileChange}
+              />
+
+              <div className="relative w-24 h-24 mx-auto">
+                {profileForm.avatar ? (
+                  <img
+                    src={profileForm.avatar}
+                    alt="Profile avatar"
+                    onError={() => setProfileForm(prev => ({ ...prev, avatar: '' }))}
+                    className="w-24 h-24 rounded-full object-cover border-2 border-slate-200 shadow-xs dark:border-slate-700"
+                  />
+                ) : (
+                  <div className="w-24 h-24 bg-[#7c191e] rounded-full flex items-center justify-center font-extrabold text-2xl text-white shadow-sm border-2 border-amber-400/60 uppercase">
+                    {(profileForm.name || activeUser?.name || 'U').charAt(0)}
+                  </div>
+                )}
+                <label
+                  htmlFor="settings-avatar-upload"
+                  title="Upload profile photo"
+                  className="absolute bottom-0 right-0 p-1.5 bg-slate-800 hover:bg-slate-900 text-white rounded-full border-2 border-white shadow-sm cursor-pointer transition dark:border-slate-900"
+                >
+                  {isProcessingPhoto ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Camera className="w-3.5 h-3.5" />}
+                </label>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                <label
+                  htmlFor="settings-avatar-upload"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#7c191e] hover:bg-[#7c191e]/90 text-white text-[11px] font-bold cursor-pointer transition shadow-3xs"
+                >
+                  <Upload className="w-3.5 h-3.5" />
+                  {isProcessingPhoto ? 'Processing...' : 'Upload Photo'}
+                </label>
                 <button
                   type="button"
                   onClick={() => setShowAvatarSelector(!showAvatarSelector)}
-                  className="absolute bottom-0 right-0 p-1.5 bg-slate-850 hover:bg-slate-900 text-white rounded-full border-2 border-white shadow-sm cursor-pointer transition dark:border-slate-900"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold cursor-pointer transition dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                 >
-                  <Camera className="w-3.5 h-3.5" />
+                  Preset Avatars
                 </button>
+                {profileForm.avatar && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setProfileForm(prev => ({ ...prev, avatar: '' }));
+                      setShowAvatarSelector(false);
+                    }}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold cursor-pointer transition"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    Remove
+                  </button>
+                )}
               </div>
+
+              <p className="text-[10px] text-slate-400">
+                Supports PNG, JPG, WEBP, or GIF. Click <strong>Save Changes</strong> below to store your photo to your account.
+              </p>
 
               {showAvatarSelector && (
                 <div 
-                  className="absolute top-20 left-0 right-0 mx-auto w-44 rounded-2xl shadow-xl border p-2 z-10 grid grid-cols-2 gap-1.5 animate-fade-in"
+                  className="mx-auto w-full max-w-xs rounded-2xl shadow-xl border p-3 space-y-2.5 z-10 animate-fade-in text-left"
                   style={{ 
                     backgroundColor: isSystemDark ? '#1e293b' : '#ffffff',
                     borderColor: isSystemDark ? '#334155' : '#e2e8f0'
                   }}
                 >
-                  {MOCK_AVATARS.map((av, idx) => (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() => {
-                        setProfileForm(prev => ({ ...prev, avatar: av }));
-                        setShowAvatarSelector(false);
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                    Quick Preset Avatars
+                  </span>
+                  <div className="grid grid-cols-4 gap-2">
+                    {MOCK_AVATARS.map((av, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => {
+                          setProfileForm(prev => ({ ...prev, avatar: av }));
+                          setShowAvatarSelector(false);
+                        }}
+                        className="border rounded-xl overflow-hidden hover:border-[#7c191e] transition cursor-pointer focus:outline-none"
+                        style={{ borderColor: isSystemDark ? '#334155' : '#f1f5f9' }}
+                      >
+                        <img src={av} alt={`Preset avatar ${idx + 1}`} className="w-full h-12 object-cover" />
+                      </button>
+                    ))}
+                  </div>
+                  <div className="space-y-1 pt-1">
+                    <label className="text-[10px] font-bold text-slate-400 block">Or paste image URL</label>
+                    <input
+                      type="url"
+                      placeholder="https://example.com/photo.jpg"
+                      value={profileForm.avatar && profileForm.avatar.startsWith('http') ? profileForm.avatar : ''}
+                      onChange={(e) => setProfileForm(prev => ({ ...prev, avatar: e.target.value }))}
+                      className="w-full border rounded-lg px-2.5 py-1.5 text-[11px] font-mono"
+                      style={{ 
+                        backgroundColor: isSystemDark ? '#111827' : '#f8fafc',
+                        borderColor: isSystemDark ? '#334155' : '#e2e8f0',
+                        color: isSystemDark ? '#f1f5f9' : '#1e293b'
                       }}
-                      className="border rounded-xl overflow-hidden hover:border-slate-400 transition cursor-pointer focus:outline-none"
-                      style={{ borderColor: isSystemDark ? '#334155' : '#f1f5f9' }}
-                    >
-                      <img src={av} alt="avatar option" className="w-full h-11 object-cover" />
-                    </button>
-                  ))}
+                    />
+                  </div>
                 </div>
               )}
             </div>
@@ -588,8 +774,13 @@ export default function SettingsView({ activeUser, setActiveUser, onUpdateSessio
               borderColor: isSystemDark ? '#334155' : '#f1f5f9' 
             }}
           >
-            <button type="submit" className="px-5 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-xl transition cursor-pointer flex items-center gap-1.5 dark:bg-slate-700 dark:hover:bg-slate-600">
-              <Save className="w-3.5 h-3.5" /> Save Changes
+            <button
+              type="submit"
+              disabled={isSaving || isProcessingPhoto}
+              className="px-5 py-2 bg-slate-800 hover:bg-slate-900 disabled:opacity-60 text-white text-xs font-bold rounded-xl transition cursor-pointer flex items-center gap-1.5 dark:bg-slate-700 dark:hover:bg-slate-600"
+            >
+              {isSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
+              {isSaving ? 'Saving...' : 'Save Changes'}
             </button>
           </div>
         </form>
