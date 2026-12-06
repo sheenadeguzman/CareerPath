@@ -541,20 +541,22 @@ export default function AdminAlumniListView({
                     {/* Trigger button para sa detalye ng modal */}
                     <button
                       onClick={() => setViewingAlumni(al)}
-                      className="p-1 px-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded transition inline-flex items-center gap-1 opacity-90 cursor-pointer"
+                      className="p-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg transition inline-flex items-center justify-center opacity-90 cursor-pointer"
                       title="View all variables details"
+                      aria-label={`View ${al.name}`}
                     >
-                      <Eye className="w-3.5 h-3.5" /> View
+                      <Eye className="w-4 h-4" />
                     </button>
                     
                     {/* Button para sa limitadong pagbura ng profile */}
                     {onDeleteAlumni && (activeUser.role === 'Administrator' || activeUser.role === 'Super Admin' || activeUser.role === 'Department Chairperson') && (
                       <button
                         onClick={() => setDeletingAlumni(al)}
-                        className="p-1 px-2 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded transition inline-flex items-center gap-1 opacity-90 cursor-pointer"
+                        className="p-2 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg transition inline-flex items-center justify-center opacity-90 cursor-pointer"
                         title="Delete alumnus profile"
+                        aria-label={`Delete ${al.name}`}
                       >
-                        <Trash2 className="w-3.5 h-3.5" /> Delete
+                        <Trash2 className="w-4 h-4" />
                       </button>
                     )}
                     </div>
