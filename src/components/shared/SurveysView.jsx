@@ -273,7 +273,7 @@ export default function SurveysView({
                   className="fixed inset-0 z-10" 
                   onClick={() => setExportDropdownOpen(false)}
                 />
-                <div className="absolute right-0 mt-1.5 w-44 bg-white border border-slate-200 rounded-lg shadow-lg z-20 py-1 animate-fade-in text-slate-750 text-xs font-extrabold font-sans">
+                <div className="absolute left-0 sm:left-auto sm:right-0 mt-1.5 w-44 bg-white border border-slate-200 rounded-lg shadow-lg z-20 py-1 animate-fade-in text-slate-750 text-xs font-extrabold font-sans">
                   <button
                     onClick={() => {
                       setExportDropdownOpen(false);
@@ -320,7 +320,7 @@ export default function SurveysView({
           return (
             <div key={survey.id} className="bg-white rounded-xl shadow-xs border border-slate-100 p-5 flex flex-col justify-between space-y-4">
               <div className="space-y-3">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="bg-emerald-100 text-[#1e4620] font-bold text-[9px] px-2 py-0.5 rounded-full uppercase border border-emerald-200">
                     {survey.status}
                   </span>
@@ -349,7 +349,7 @@ export default function SurveysView({
               </div>
 
               <div className="pt-4 border-t border-slate-50 flex flex-col space-y-3">
-                <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-slate-500">
                   <span className="inline-flex items-center gap-1">
                     <Calendar className="w-4 h-4 text-slate-400" /> Deadline: {survey.endDate}
                   </span>
@@ -404,9 +404,9 @@ export default function SurveysView({
       {/* MODAL PARA SA PAGGAWA NG BAGONG TRACER SURVEY (PANG-ADMIN) */}
       {/* ========================================================== */}
       {isAddingSurvey && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-fade-in animate-duration-200">
-          <div className="bg-white w-full max-w-lg h-[540px] shadow-2xl rounded-2xl overflow-hidden flex flex-col border border-slate-100 relative">
-            <div className="sticky top-0 bg-white border-b border-slate-100 px-6 py-4 flex items-center justify-between z-10">
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-2.5 sm:p-4 animate-fade-in animate-duration-200">
+          <div className="bg-white w-full max-w-lg max-h-[90dvh] shadow-2xl rounded-2xl overflow-hidden flex flex-col border border-slate-100 relative">
+            <div className="sticky top-0 bg-white border-b border-slate-100 px-4 sm:px-6 py-4 flex items-center justify-between gap-2 z-10">
               <div className="flex items-center gap-2">
                 <FileText className="w-5 h-5 text-[#1e4620]" />
                 <h3 className="text-sm font-extrabold text-[#1e4620] uppercase tracking-wide">Configure Graduate Tracer Questionnaire</h3>
@@ -573,10 +573,10 @@ export default function SurveysView({
       {/* MODAL PARA SA INTERACTIVE NA PAGSAGOT NG ALUMNI SA QUESTIONNAIRE */}
       {/* ========================================================== */}
       {answeringSurvey && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-fade-in font-sans">
-          <div className="bg-white w-full max-w-lg h-[480px] shadow-2xl rounded-2xl overflow-hidden flex flex-col border border-slate-100 relative">
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-2.5 sm:p-4 animate-fade-in font-sans">
+          <div className="bg-white w-full max-w-lg max-h-[90dvh] shadow-2xl rounded-2xl overflow-hidden flex flex-col border border-slate-100 relative">
 
-            <div className="sticky top-0 bg-white border-b border-slate-100 px-6 py-4 flex items-center justify-between z-10">
+            <div className="sticky top-0 bg-white border-b border-slate-100 px-4 sm:px-6 py-4 flex items-center justify-between gap-2 z-10">
               <div className="flex items-center gap-2">
                 <FileText className="w-5 h-5 text-[#cca43b] animate-pulse" />
                 <div>
@@ -709,8 +709,8 @@ export default function SurveysView({
       {/* MODAL PARA SA PAG-INSPECT NG MGA SUBMISSIONS NG ALUMNI (ADMIN/CHAIR) */}
       {/* ========================================================== */}
       {viewingResponsesSurvey && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-fade-in font-sans">
-          <div id="survey-submissions-modal-content" className="bg-white w-full max-w-4xl h-[520px] max-h-[85vh] shadow-2xl rounded-2xl overflow-hidden flex flex-col border border-slate-100 relative border-collapse">
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-2.5 sm:p-4 animate-fade-in font-sans">
+          <div id="survey-submissions-modal-content" className="bg-white w-full max-w-4xl max-h-[90dvh] shadow-2xl rounded-2xl overflow-hidden flex flex-col border border-slate-100 relative border-collapse">
 
             <div className="sticky top-0 bg-white border-b border-secondary/15 px-4 md:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 z-10">
               <div className="flex items-center gap-2">
@@ -746,7 +746,7 @@ export default function SurveysView({
                         className="fixed inset-0 z-10" 
                         onClick={() => setModalExportDropdownOpen(false)}
                       />
-                      <div className="absolute right-0 mt-1.5 w-44 bg-white border border-slate-200 rounded-lg shadow-lg z-20 py-1 animate-fade-in text-slate-750 text-xs font-extrabold font-sans">
+                      <div className="absolute left-0 sm:left-auto sm:right-0 mt-1.5 w-44 bg-white border border-slate-200 rounded-lg shadow-lg z-20 py-1 animate-fade-in text-slate-750 text-xs font-extrabold font-sans">
                         <button
                           onClick={() => {
                             setModalExportDropdownOpen(false);
@@ -791,7 +791,7 @@ export default function SurveysView({
                   </p>
                 </div>
               ) : (
-                <div className="border border-slate-150 rounded-xl overflow-hidden bg-white shadow-xs">
+                <div className="border border-slate-150 rounded-xl overflow-x-auto bg-white shadow-xs">
                   <table className="w-full text-left text-[11px] border-collapse">
                     <thead>
                       <tr className="bg-slate-50 border-b border-slate-100 font-bold text-slate-400 uppercase tracking-widest text-[9px]">

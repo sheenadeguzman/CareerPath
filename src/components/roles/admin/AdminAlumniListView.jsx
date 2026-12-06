@@ -172,7 +172,7 @@ export default function AdminAlumniListView({
         {/* Top Row: Search bar and Action Buttons */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           {/* Input box para sa paghahanap (search) */}
-          <div className="relative flex-1 max-w-lg">
+          <div className="relative w-full flex-1 lg:max-w-lg">
             <Search className="absolute left-3 top-2.5 w-4 h-4 text-slate-400" />
             <input
               id="search-alumni"
@@ -209,7 +209,7 @@ export default function AdminAlumniListView({
                     className="fixed inset-0 z-10" 
                     onClick={() => setExportDropdownOpen(false)}
                   />
-                  <div className="absolute right-0 mt-1.5 w-44 bg-white border border-slate-200 rounded-lg shadow-lg z-20 py-1 animate-fade-in text-slate-750 text-xs font-extrabold font-sans">
+                  <div className="absolute left-0 sm:left-auto sm:right-0 mt-1.5 w-44 bg-white border border-slate-200 rounded-lg shadow-lg z-20 py-1 animate-fade-in text-slate-750 text-xs font-extrabold font-sans">
                     <button
                       onClick={() => {
                         setExportDropdownOpen(false);
@@ -386,7 +386,7 @@ export default function AdminAlumniListView({
 
       {/* Table para sa listahan ng mga Alumni (Roster Registry Table) */}
       <div className="bg-white rounded-xl shadow-xs border border-slate-100 overflow-hidden font-sans">
-        <div className="p-4 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
+        <div className="p-4 border-b border-slate-100 bg-slate-50/50 flex flex-wrap justify-between items-center gap-2">
           <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
             Showing {filteredAlumni.length} alumni
           </span>
@@ -525,8 +525,8 @@ export default function AdminAlumniListView({
                       );
                     })()}
                   </td>
-                  <td className="p-3.5 pr-6 text-right space-x-1">
-                    
+                  <td className="p-3.5 pr-6 text-right">
+                    <div className="flex items-center justify-end gap-1.5 whitespace-nowrap">
                     {/* Nagpapadala ng mabilis na email paalala kung hindi pa 100% ang profile completion */}
                     {calculateProfileCompleteness(al) < 100 && onTriggerEmail && (
                       <button
@@ -557,6 +557,7 @@ export default function AdminAlumniListView({
                         <Trash2 className="w-3.5 h-3.5" /> Delete
                       </button>
                     )}
+                    </div>
                   </td>
                 </tr>
               );

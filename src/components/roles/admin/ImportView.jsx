@@ -585,7 +585,7 @@ export default function ImportView({ onImportAlumni, alumniList = [], activeUser
             </select>
           </div>
 
-          <div className="border border-slate-200 rounded-lg overflow-hidden bg-white max-h-[260px] overflow-y-auto">
+          <div className="border border-slate-200 rounded-lg overflow-auto bg-white max-h-[260px]">
             <table className="w-full text-left text-[11px]">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-100 font-bold text-slate-400 uppercase tracking-widest text-[9px]">

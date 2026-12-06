@@ -73,8 +73,8 @@ export default function AddAlumnusModal({ activeUser, onSaveAlumni, setIsAddingA
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-fade-in font-sans">
-      <div className="bg-white w-full max-w-2xl h-full max-h-[90vh] md:h-[580px] shadow-2xl rounded-2xl overflow-hidden flex flex-col border border-slate-100 relative">
+    <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-2.5 sm:p-4 animate-fade-in font-sans">
+      <div className="bg-white w-full max-w-2xl max-h-[90dvh] shadow-2xl rounded-2xl overflow-hidden flex flex-col border border-slate-100 relative">
         
         {/* FIXED MODAL HEADER - Header ng modal na nakapako sa itaas */}
         <div className="sticky top-0 bg-white border-b border-slate-100 px-6 py-4 flex items-center justify-between z-10">

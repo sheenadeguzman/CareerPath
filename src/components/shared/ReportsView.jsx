@@ -650,7 +650,7 @@ export default function ReportsView({ alumniList, activeUser }) {
                   className="fixed inset-0 z-10" 
                   onClick={() => setExportDropdownOpen(false)}
                 />
-                <div className="absolute right-0 mt-1.5 w-44 bg-white border border-slate-200 rounded-lg shadow-lg z-20 py-1 animate-fade-in text-slate-750 text-xs font-extrabold font-sans">
+                <div className="absolute left-0 sm:left-auto sm:right-0 mt-1.5 w-44 bg-white border border-slate-200 rounded-lg shadow-lg z-20 py-1 animate-fade-in text-slate-750 text-xs font-extrabold font-sans">
                   <button
                     onClick={() => {
                       setExportDropdownOpen(false);
@@ -690,9 +690,9 @@ export default function ReportsView({ alumniList, activeUser }) {
       {/* Dynamic Filter bar para mag-query sa database kahit kailan base sa piniling criteria */}
       <div className="bg-white p-4.5 rounded-xl border border-slate-200/80 shadow-3xs font-sans no-print space-y-3">
         {/* Header row: Title + live count indicator */}
-        <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
           <div className="flex items-center gap-2 text-xs font-bold text-[#7c191e]">
-            <Filter className="w-4 h-4 text-[#7c191e]" />
+            <Filter className="w-4 h-4 text-[#7c191e] shrink-0" />
             <span className="uppercase tracking-wider">Interactive Dataset Filters</span>
           </div>
           <span className="text-[11px] text-slate-500 font-semibold">
@@ -709,7 +709,7 @@ export default function ReportsView({ alumniList, activeUser }) {
         </div>
 
         {/* Uniform Grid of Filter Dropdowns: Equal widths and h-9 height */}
-        <div className={`grid grid-cols-1 ${!isChairperson ? 'sm:grid-cols-4' : 'sm:grid-cols-3'} gap-3`}>
+        <div className={`grid grid-cols-1 ${!isChairperson ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3'} gap-3`}>
           {/* Selector ng Department (Admin only) */}
           {!isChairperson && (
             <div className="flex flex-col gap-1">
@@ -855,34 +855,34 @@ export default function ReportsView({ alumniList, activeUser }) {
       </div>
 
       {/* Historical Employability Trend Chart para sa Class of 2023 hanggang 2026 */}
-      <div className="bg-white p-5 rounded-xl shadow-xs border border-slate-100 space-y-4">
-        <div className="flex justify-between items-center border-b border-slate-100 pb-2">
+      <div className="bg-white p-4 sm:p-5 rounded-xl shadow-xs border border-slate-100 space-y-4">
+        <div className="flex flex-wrap justify-between items-center gap-2 border-b border-slate-100 pb-2">
           <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-            <TrendingUp className="w-4.5 h-4.5 text-[#7c191e]" /> Historical Graduate Employability Trend (Class of {trendPoints[0].year}{trendPoints.length > 1 ? ` - ${trendPoints[trendPoints.length - 1].year}` : ''})
+            <TrendingUp className="w-4.5 h-4.5 text-[#7c191e] shrink-0" /> Historical Graduate Employability Trend (Class of {trendPoints[0].year}{trendPoints.length > 1 ? ` - ${trendPoints[trendPoints.length - 1].year}` : ''})
           </h3>
           <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">CHED Tracer Benchmark</span>
         </div>
 
-        <div className="relative w-full h-64 bg-slate-50/50 rounded-lg">
-          <div className="absolute inset-4">
+        <div className="relative w-full h-56 sm:h-64 bg-slate-50/50 rounded-lg">
+          <div className="absolute inset-3 sm:inset-4">
             {/* NOTE: Upang maiwasan ang horizontal font stretching sa SVG text kapag gumagamit ng preserveAspectRatio="none", ginawa nating regular HTML absolute divs ang X at Y axis labels na nakapatong sa SVG. */}
 
             {/* Y-axis Benchmarks (HTML absolute positioned) */}
-            <div className="absolute left-[1.5%] top-[13.64%] -translate-y-1/2 text-[10px] text-slate-400 font-extrabold font-mono select-none pointer-events-none">100%</div>
-            <div className="absolute left-[1.5%] top-[29.55%] -translate-y-1/2 text-[10px] text-slate-400 font-extrabold font-mono select-none pointer-events-none">75%</div>
-            <div className="absolute left-[1.5%] top-[45.45%] -translate-y-1/2 text-[10px] text-slate-400 font-extrabold font-mono select-none pointer-events-none">50%</div>
-            <div className="absolute left-[1.5%] top-[61.36%] -translate-y-1/2 text-[10px] text-slate-400 font-extrabold font-mono select-none pointer-events-none">25%</div>
-            <div className="absolute left-[1.5%] top-[77.27%] -translate-y-1/2 text-[10px] text-slate-400 font-extrabold font-mono select-none pointer-events-none">0%</div>
+            <div className="absolute left-[1.5%] top-[13.64%] -translate-y-1/2 text-[9px] sm:text-[10px] text-slate-400 font-extrabold font-mono select-none pointer-events-none">100%</div>
+            <div className="absolute left-[1.5%] top-[29.55%] -translate-y-1/2 text-[9px] sm:text-[10px] text-slate-400 font-extrabold font-mono select-none pointer-events-none">75%</div>
+            <div className="absolute left-[1.5%] top-[45.45%] -translate-y-1/2 text-[9px] sm:text-[10px] text-slate-400 font-extrabold font-mono select-none pointer-events-none">50%</div>
+            <div className="absolute left-[1.5%] top-[61.36%] -translate-y-1/2 text-[9px] sm:text-[10px] text-slate-400 font-extrabold font-mono select-none pointer-events-none">25%</div>
+            <div className="absolute left-[1.5%] top-[77.27%] -translate-y-1/2 text-[9px] sm:text-[10px] text-slate-400 font-extrabold font-mono select-none pointer-events-none">0%</div>
 
             {/* X-axis graduation classes labels (HTML absolute positioned) */}
-            <div className="absolute top-[96.36%] left-0 right-0 text-[10px] text-slate-500 font-extrabold font-mono select-none pointer-events-none">
+            <div className="absolute top-[96.36%] left-0 right-0 text-[9px] sm:text-[10px] text-slate-500 font-extrabold font-mono select-none pointer-events-none">
               {trendPoints.map(pt => (
                 <span
                   key={pt.year}
                   className="absolute inline-block transform -translate-x-1/2 whitespace-nowrap"
                   style={{ left: `${(pt.cx / 600) * 100}%` }}
                 >
-                  Class of {pt.year}
+                  <span className="hidden sm:inline">Class of </span>{pt.year}
                 </span>
               ))}
             </div>
@@ -938,6 +938,16 @@ export default function ReportsView({ alumniList, activeUser }) {
                   /* NOTE: Nilagyan ng dynamic transformOrigin base sa center coordinates ng bilog (pt.cx, pt.cy) para maging steady ang scale animation at hindi mag-glitch/shake kapag hino-hover ng cursor. */
                   style={{ transformOrigin: `${pt.cx}px ${pt.cy}px` }}
                   className="cursor-pointer transition-all hover:scale-150 duration-200"
+                  onClick={(e) => {
+                    setHoveredPoint(prev => (prev && prev.year === pt.year) ? null : {
+                      x: e.clientX,
+                      y: e.clientY,
+                      year: pt.year,
+                      rate: pt.rate,
+                      employedCount: pt.employedCount,
+                      totalCount: pt.totalCount
+                    });
+                  }}
                   onMouseEnter={(e) => {
                     setHoveredPoint({
                       x: e.clientX,
@@ -956,11 +966,15 @@ export default function ReportsView({ alumniList, activeUser }) {
               ))}
             </svg>
 
-            {/* Ang lumulutang na tooltip kapag tinututukan ng mouse ang interactive dots */}
+            {/* Ang lumulutang na tooltip kapag tinututukan ng mouse o tina-tap ang interactive dots */}
             {hoveredPoint && (
               <div
                 className="fixed bg-slate-900 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg shadow-xl pointer-events-none z-50 border border-slate-800 font-sans"
-                style={{ left: `${hoveredPoint.x + 10}px`, top: `${hoveredPoint.y - 10}px`, transform: 'translate(-50%, -100%)' }}
+                style={{
+                  left: `${Math.min(Math.max(hoveredPoint.x, 95), (typeof window !== 'undefined' ? window.innerWidth : 800) - 95)}px`,
+                  top: `${Math.max(hoveredPoint.y - 12, 48)}px`,
+                  transform: 'translate(-50%, -100%)'
+                }}
               >
                 <div className="text-amber-400 font-extrabold uppercase text-[9px] mb-0.5">Class of {hoveredPoint.year}</div>
                 <div>Employability: {hoveredPoint.rate}%</div>
@@ -973,8 +987,8 @@ export default function ReportsView({ alumniList, activeUser }) {
 
       {/* Geographical Tracer Map (Geo-Tracer) */}
       {/* Geographical Placement & Network Reach (Geo-Tracer) */}
-      <div data-html2canvas-ignore="true" className="bg-white border border-slate-100 rounded-xl shadow-xs p-6 text-slate-800 space-y-6 transition-all duration-300">
-        <div className="flex justify-between items-center border-b border-slate-100 pb-3">
+      <div data-html2canvas-ignore="true" className="bg-white border border-slate-100 rounded-xl shadow-xs p-4 sm:p-6 text-slate-800 space-y-6 transition-all duration-300">
+        <div className="flex flex-wrap justify-between items-center gap-2 border-b border-slate-100 pb-3">
           <div>
             <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
               <Compass className="w-4.5 h-4.5 text-[#7c191e] animate-spin-slow" /> Graduate Placement &amp; Network Reach Index
@@ -1013,9 +1027,9 @@ export default function ReportsView({ alumniList, activeUser }) {
         `}} />
 
         {/* Top Section: Interactive Map Container */}
-        <div className="relative bg-slate-50/50 rounded-xl p-4 border border-slate-100 flex flex-col md:flex-row items-stretch justify-between gap-6 overflow-hidden min-h-[360px]">
+        <div className="relative bg-slate-50/50 rounded-xl p-2.5 sm:p-4 border border-slate-100 flex flex-col md:flex-row items-stretch justify-between gap-4 sm:gap-6 overflow-hidden">
           {/* Map wrapper */}
-          <div className="w-full md:w-3/4 h-[440px] rounded-lg border border-slate-200 overflow-hidden relative shadow-3xs">
+          <div className="w-full md:w-3/4 h-[280px] sm:h-[360px] md:h-[440px] rounded-lg border border-slate-200 overflow-hidden relative shadow-3xs">
             <div ref={mapContainerRef} className="w-full h-full z-10" id="tracer-interactive-map" />
 
             {/* Custom Map Control presets overlay */}
@@ -1326,7 +1340,7 @@ export default function ReportsView({ alumniList, activeUser }) {
 
       {/* ANNEX A: CHED / ALCU-COA GRADUATE PLACEMENT ACCREDITATION SUMMARY */}
       <div className="bg-white rounded-xl shadow-xs border border-slate-100 overflow-hidden font-sans">
-        <div className="p-4 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
+        <div className="p-4 border-b border-slate-100 bg-slate-50/50 flex flex-wrap justify-between items-center gap-2">
           <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider">ANNEX A: Accreditation Summary</h3>
           <span className="text-[9.5px] bg-[#cca43b] text-slate-900 px-2 py-0.5 rounded font-bold uppercase tracking-wider">Accreditation Annex</span>
         </div>
@@ -1412,7 +1426,7 @@ export default function ReportsView({ alumniList, activeUser }) {
       {/* Listahan ng ranggo ng bawat program (Pang-Admin lang ito, tago o static para sa Chairperson) */}
       {!isChairperson && (
         <div className="bg-white rounded-xl shadow-xs border border-slate-100 overflow-hidden font-sans">
-          <div className="p-4 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
+          <div className="p-4 border-b border-slate-100 bg-slate-50/50 flex flex-wrap justify-between items-center gap-2">
             <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider">College Program Placement Rankings</h3>
             <span className="text-[9.5px] bg-[#1e4620] text-white px-2 py-0.5 rounded font-bold uppercase tracking-wider">Institutional Overview</span>
           </div>

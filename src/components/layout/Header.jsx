@@ -18,17 +18,26 @@ export default function Header({
   triggerManualSync = () => {}
 }) {
 
+  useEffect(() => {
+    if (!profileDropdownOpen) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setProfileDropdownOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [profileDropdownOpen, setProfileDropdownOpen]);
+
   return (
-    <header className="bg-white border-b border-slate-200/70 h-16 flex items-center justify-between px-4 md:px-6 shrink-0 z-30 font-sans shadow-premium">
+    <header className="bg-white border-b border-slate-200/70 h-16 flex items-center justify-between px-3 sm:px-4 md:px-6 shrink-0 z-30 font-sans shadow-premium gap-2">
       {/* Kaliwang Bahagi: Logo ng CareerPath at Batanes State College */}
-      <div className="flex items-center gap-3 select-none">
+      <div className="flex items-center gap-2.5 sm:gap-3 select-none min-w-0">
         {/* Rounded na logo badge na naglalaman ng CareerPath icon */}
-        <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-sm shrink-0 overflow-hidden border border-slate-200/80 p-1.5 hover:shadow-md transition-all">
+        <div className="w-9 h-9 sm:w-10 sm:h-10 bg-white rounded-xl flex items-center justify-center shadow-sm shrink-0 overflow-hidden border border-slate-200/80 p-1.5 hover:shadow-md transition-all">
           <img src="/assets/careerpath.png?v=2" alt="Careerpath Logo" className="w-full h-full object-contain" />
         </div>
-        <div>
-          <span className="block text-[13px] font-sans font-black text-[#7c191e] uppercase tracking-wide leading-none">CareerPath</span>
-          <span className="hidden sm:block text-[9px] text-slate-400 font-bold mt-1.5 tracking-tight font-sans uppercase">Batanes State College</span>
+        <div className="min-w-0">
+          <span className="block text-[13px] font-sans font-black text-[#7c191e] uppercase tracking-wide leading-none truncate">CareerPath</span>
+          <span className="hidden sm:block text-[9px] text-slate-400 font-bold mt-1.5 tracking-tight font-sans uppercase truncate">Batanes State College</span>
         </div>
       </div>
 
@@ -118,40 +127,46 @@ export default function Header({
 
           {/* Dropdown Action Menu para sa Profile Settings, Alerts, at Sign Out */}
           {profileDropdownOpen && (
-            <div className="absolute right-0 mt-3 w-48 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-40 animate-fade-in font-sans text-xs">
-              <div className="px-4 py-2 bg-slate-50/80 border-b border-slate-100 mb-1 text-slate-500">
-                <p className="font-bold text-slate-800 truncate">{activeUser.name}</p>
-                <p className="text-[10px] text-slate-400 truncate mt-0.5">{activeUser.email}</p>
+            <>
+              <div
+                className="fixed inset-0 z-30"
+                onClick={() => setProfileDropdownOpen(false)}
+              />
+              <div className="absolute right-0 mt-3 w-52 max-w-[calc(100vw-1.5rem)] bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-40 animate-fade-in font-sans text-xs">
+                <div className="px-4 py-2 bg-slate-50/80 border-b border-slate-100 mb-1 text-slate-500">
+                  <p className="font-bold text-slate-800 truncate">{activeUser.name}</p>
+                  <p className="text-[10px] text-slate-400 truncate mt-0.5">{activeUser.email}</p>
+                </div>
+                <button
+                  onClick={() => {
+                    setCurrentTab('Settings');
+                    setProfileDropdownOpen(false);
+                  }}
+                  className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 font-bold flex items-center gap-2 transition cursor-pointer"
+                >
+                  <Settings className="w-4 h-4 text-slate-400" /> Account Settings
+                </button>
+                <button
+                  onClick={() => {
+                    setCurrentTab('Notifications');
+                    setProfileDropdownOpen(false);
+                  }}
+                  className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 font-bold flex items-center gap-2 transition cursor-pointer"
+                >
+                  <Bell className="w-4 h-4 text-slate-400" /> System Alerts
+                </button>
+                <div className="border-t border-slate-100 my-1" />
+                <button
+                  onClick={() => {
+                    setProfileDropdownOpen(false);
+                    handleLogout();
+                  }}
+                  className="w-full text-left px-4 py-2 hover:bg-rose-50 text-rose-600 font-bold flex items-center gap-2 transition cursor-pointer"
+                >
+                  <LogOut className="w-4 h-4 text-rose-500" /> Sign Out Portal
+                </button>
               </div>
-              <button
-                onClick={() => {
-                  setCurrentTab('Settings');
-                  setProfileDropdownOpen(false);
-                }}
-                className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 font-bold flex items-center gap-2 transition"
-              >
-                <Settings className="w-4 h-4 text-slate-400" /> Account Settings
-              </button>
-              <button
-                onClick={() => {
-                  setCurrentTab('Notifications');
-                  setProfileDropdownOpen(false);
-                }}
-                className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 font-bold flex items-center gap-2 transition"
-              >
-                <Bell className="w-4 h-4 text-slate-400" /> System Alerts
-              </button>
-              <div className="border-t border-slate-100 my-1" />
-              <button
-                onClick={() => {
-                  setProfileDropdownOpen(false);
-                  handleLogout();
-                }}
-                className="w-full text-left px-4 py-2 hover:bg-rose-50 text-rose-600 font-bold flex items-center gap-2 transition"
-              >
-                <LogOut className="w-4 h-4 text-rose-500" /> Sign Out Portal
-              </button>
-            </div>
+            </>
           )}
         </div>
 

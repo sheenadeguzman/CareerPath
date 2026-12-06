@@ -52,10 +52,10 @@ export default function AlumniProfileModal({ alumni, onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-fade-in font-sans">
+    <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-2.5 sm:p-4 animate-fade-in font-sans">
 
       {/* Container Panel ng Modal */}
-      <div className="bg-white w-full max-w-3xl h-full max-h-[90vh] md:h-[650px] shadow-2xl rounded-2xl overflow-hidden flex flex-col border border-slate-100 relative">
+      <div className="bg-white w-full max-w-3xl max-h-[90dvh] shadow-2xl rounded-2xl overflow-hidden flex flex-col border border-slate-100 relative">
 
         {/* ========================================================== */}
         {/* FIXED HEADER: Nakapako sa itaas na may Title at Close button */}

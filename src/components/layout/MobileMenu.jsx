@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { X, LogOut } from 'lucide-react';
 
 export default function MobileMenu({
@@ -9,6 +9,15 @@ export default function MobileMenu({
   handleLogout,
   setMobileMenuOpen
 }) {
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileMenuOpen, setMobileMenuOpen]);
+
   // Awtomatikong isinasara at ibinabalik ang null kapag hindi naka-open ang mobile menu drawer
   if (!mobileMenuOpen) return null;
 
@@ -21,7 +30,7 @@ export default function MobileMenu({
       />
 
       {/* Left-Side Sliding Navigation Drawer */}
-      <div className="md:hidden fixed inset-y-0 left-0 w-72 bg-gradient-to-b from-[#581014] to-[#3a0a0d] text-slate-100 z-50 flex flex-col shadow-2xl animate-slide-in-left border-r border-[#3b0a0d] font-sans">
+      <div className="md:hidden fixed inset-y-0 left-0 w-72 max-w-[85vw] bg-gradient-to-b from-[#581014] to-[#3a0a0d] text-slate-100 z-50 flex flex-col shadow-2xl animate-slide-in-left border-r border-[#3b0a0d] font-sans">
         
         {/* Drawer Header Area with Title & Exit Action */}
         <div className="p-4 border-b border-[#3b0a0d]/60 flex items-center justify-between bg-black/10 select-none">

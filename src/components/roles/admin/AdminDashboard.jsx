@@ -340,7 +340,7 @@ export default function AdminDashboard({
           </p>
         </div>
 
-        <div className="flex flex-wrap lg:flex-nowrap items-center gap-2 shrink-0 no-print">
+        <div className="flex flex-wrap items-center gap-2 w-full xl:w-auto no-print">
           {/* Action buttons group */}
           <div className="flex items-center gap-2">
             {/* Print button */}
@@ -369,7 +369,7 @@ export default function AdminDashboard({
                     className="fixed inset-0 z-10" 
                     onClick={() => setExportDropdownOpen(false)}
                   />
-                  <div className="absolute right-0 mt-1.5 w-44 bg-white border border-slate-200 rounded-lg shadow-lg z-20 py-1 animate-fade-in text-slate-750 text-xs font-extrabold font-sans">
+                  <div className="absolute left-0 sm:left-auto sm:right-0 mt-1.5 w-44 bg-white border border-slate-200 rounded-lg shadow-lg z-20 py-1 animate-fade-in text-slate-750 text-xs font-extrabold font-sans">
                     <button
                       onClick={() => {
                         setExportDropdownOpen(false);
@@ -397,14 +397,14 @@ export default function AdminDashboard({
           </div>
 
           {/* Filter dropdowns group */}
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             {/* Selector para sa Departamento */}
-            <div className="h-9 flex items-center gap-1.5 text-xs font-bold text-slate-650 bg-white border border-slate-200 px-2.5 rounded-lg shadow-3xs shrink-0">
+            <div className="h-9 flex items-center gap-1.5 text-xs font-bold text-slate-650 bg-white border border-slate-200 px-2.5 rounded-lg shadow-3xs flex-1 sm:flex-initial min-w-0">
               <span className="text-[10px] uppercase tracking-wider text-slate-400 font-bold shrink-0">Department:</span>
               <select
                 value={selectedDepartment}
                 onChange={(e) => setSelectedDepartment(e.target.value)}
-                className="bg-transparent text-[#7c191e] font-extrabold focus:outline-none cursor-pointer max-w-[130px] sm:max-w-[160px] truncate"
+                className="bg-transparent text-[#7c191e] font-extrabold focus:outline-none cursor-pointer w-full sm:max-w-[160px] truncate"
                 title={selectedDepartment}
               >
                 <option value="All">All Departments</option>
@@ -535,215 +535,99 @@ export default function AdminDashboard({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         
         {/* Seksyon para sa Employment Status Distribution - Donut Chart */}
-        <div className="bg-white p-6 rounded-xl shadow-xs border border-slate-100 flex flex-col">
-          <h2 className="text-sm font-bold text-slate-800 pb-3 border-b border-slate-55 uppercase tracking-wider">Employment Status Distribution</h2>
-          
-          <div className="flex-1 flex flex-col sm:flex-row items-center justify-center gap-6 py-4">
-            
-            {/* Interactive SVG Donut Chart */}
-            <div className="relative w-40 h-40 shrink-0">
-              <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
-                <circle cx="50" cy="50" r="40" fill="none" stroke="#f8fafc" strokeWidth="12" />
-                
-                {/* May regular na Trabaho (Employed) */}
-                <circle cx="50" cy="50" r="40" fill="none" stroke="#10b981" 
-                  strokeWidth={hoveredInstSegment === 'employed' ? 18 : 12}
-                  strokeDasharray={`${(pieSegments.employed / 100) * 251.2} 251.2`} 
-                  strokeDashoffset="0"
-                  className="donut-chart-segment cursor-pointer"
-                  onMouseEnter={(e) => {
-                    setHoveredInstSegment('employed');
-                    setTooltip({
-                      x: e.clientX,
-                      y: e.clientY,
-                      title: 'Employed',
-                      value: `${employedAlumni} Graduates (${pieSegments.employed}%)`
-                    });
-                  }}
-                  onMouseMove={(e) => {
-                    setTooltip(prev => prev ? { ...prev, x: e.clientX, y: e.clientY } : null);
-                  }}
-                  onMouseLeave={() => {
-                    setHoveredInstSegment(null);
-                    setTooltip(null);
-                  }}
-                />
-
-                {/* Freelance o Project-based */}
-                <circle cx="50" cy="50" r="40" fill="none" stroke="#8b5cf6" 
-                  strokeWidth={hoveredInstSegment === 'freelance' ? 18 : 12}
-                  strokeDasharray={`${(pieSegments.freelance / 100) * 251.2} 251.2`} 
-                  strokeDashoffset={`-${(pieSegments.employed / 100) * 251.2}`}
-                  className="donut-chart-segment cursor-pointer"
-                  onMouseEnter={(e) => {
-                    setHoveredInstSegment('freelance');
-                    setTooltip({
-                      x: e.clientX,
-                      y: e.clientY,
-                      title: 'Freelance',
-                      value: `${freelanceAlumni} Graduates (${pieSegments.freelance}%)`
-                    });
-                  }}
-                  onMouseMove={(e) => {
-                    setTooltip(prev => prev ? { ...prev, x: e.clientX, y: e.clientY } : null);
-                  }}
-                  onMouseLeave={() => {
-                    setHoveredInstSegment(null);
-                    setTooltip(null);
-                  }}
-                />
-
-                {/* Sariling Negosyo (Self-employed) */}
-                <circle cx="50" cy="50" r="40" fill="none" stroke="#f59e0b" 
-                  strokeWidth={hoveredInstSegment === 'self' ? 18 : 12}
-                  strokeDasharray={`${(pieSegments.self / 100) * 251.2} 251.2`} 
-                  strokeDashoffset={`-${((pieSegments.employed + pieSegments.freelance) / 100) * 251.2}`}
-                  className="donut-chart-segment cursor-pointer"
-                  onMouseEnter={(e) => {
-                    setHoveredInstSegment('self');
-                    setTooltip({
-                      x: e.clientX,
-                      y: e.clientY,
-                      title: 'Self-Employed',
-                      value: `${selfEmployedAlumni} Graduates (${pieSegments.self}%)`
-                    });
-                  }}
-                  onMouseMove={(e) => {
-                    setTooltip(prev => prev ? { ...prev, x: e.clientX, y: e.clientY } : null);
-                  }}
-                  onMouseLeave={() => {
-                    setHoveredInstSegment(null);
-                    setTooltip(null);
-                  }}
-                />
-
-                {/* Nagpapatuloy sa Pag-aaral (Further Studies) */}
-                <circle cx="50" cy="50" r="40" fill="none" stroke="#3b82f6" 
-                  strokeWidth={hoveredInstSegment === 'furtherStudies' ? 18 : 12}
-                  strokeDasharray={`${(pieSegments.furtherStudies / 100) * 251.2} 251.2`} 
-                  strokeDashoffset={`-${((pieSegments.employed + pieSegments.freelance + pieSegments.self) / 100) * 251.2}`}
-                  className="donut-chart-segment cursor-pointer"
-                  onMouseEnter={(e) => {
-                    setHoveredInstSegment('furtherStudies');
-                    setTooltip({
-                      x: e.clientX,
-                      y: e.clientY,
-                      title: 'Further Studies',
-                      value: `${furtherStudiesAlumni} Graduates (${pieSegments.furtherStudies}%)`
-                    });
-                  }}
-                  onMouseMove={(e) => {
-                    setTooltip(prev => prev ? { ...prev, x: e.clientX, y: e.clientY } : null);
-                  }}
-                  onMouseLeave={() => {
-                    setHoveredInstSegment(null);
-                    setTooltip(null);
-                  }}
-                />
-
-                {/* Walang Trabaho (Unemployed) */}
-                <circle cx="50" cy="50" r="40" fill="none" stroke="#ef4444" 
-                  strokeWidth={hoveredInstSegment === 'unemployed' ? 18 : 12}
-                  strokeDasharray={`${(pieSegments.unemployed / 100) * 251.2} 251.2`} 
-                  strokeDashoffset={`-${((pieSegments.employed + pieSegments.freelance + pieSegments.self + pieSegments.furtherStudies) / 100) * 251.2}`}
-                  className="donut-chart-segment cursor-pointer"
-                  onMouseEnter={(e) => {
-                    setHoveredInstSegment('unemployed');
-                    setTooltip({
-                      x: e.clientX,
-                      y: e.clientY,
-                      title: 'Unemployed',
-                      value: `${unemployedAlumni} Graduates (${pieSegments.unemployed}%)`
-                    });
-                  }}
-                  onMouseMove={(e) => {
-                    setTooltip(prev => prev ? { ...prev, x: e.clientX, y: e.clientY } : null);
-                  }}
-                  onMouseLeave={() => {
-                    setHoveredInstSegment(null);
-                    setTooltip(null);
-                  }}
-                />
-
-                {/* Not Yet Answered */}
-                <circle cx="50" cy="50" r="40" fill="none" stroke="#94a3b8" 
-                  strokeWidth={hoveredInstSegment === 'notAnswered' ? 18 : 12}
-                  strokeDasharray={`${(pieSegments.notAnswered / 100) * 251.2} 251.2`} 
-                  strokeDashoffset={`-${((pieSegments.employed + pieSegments.freelance + pieSegments.self + pieSegments.furtherStudies + pieSegments.unemployed) / 100) * 251.2}`}
-                  className="donut-chart-segment cursor-pointer"
-                  onMouseEnter={(e) => {
-                    setHoveredInstSegment('notAnswered');
-                    setTooltip({
-                      x: e.clientX,
-                      y: e.clientY,
-                      title: 'Not Yet Answered',
-                      value: `${totalNotAnswered} Graduates (${pieSegments.notAnswered}%)`
-                    });
-                  }}
-                  onMouseMove={(e) => {
-                    setTooltip(prev => prev ? { ...prev, x: e.clientX, y: e.clientY } : null);
-                  }}
-                  onMouseLeave={() => {
-                    setHoveredInstSegment(null);
-                    setTooltip(null);
-                  }}
-                />
-              </svg>
-              
-              {/* Dynamic na teksto sa gitna ng donut chart */}
-              <div className="absolute inset-0 flex flex-col items-center justify-center bg-white rounded-full w-28 h-28 m-auto shadow-xs border border-slate-55 pointer-events-none select-none">
-                <span className="text-[8px] text-slate-400 font-extrabold uppercase tracking-wider text-center px-1 leading-none">{centerText.label}</span>
-                <span className="text-base font-extrabold text-[#7c191e] mt-0.5 leading-none">{centerText.value}</span>
-                <span className="text-[7.5px] text-slate-400 font-bold mt-1 text-center px-1 leading-tight">{centerText.sub}</span>
-              </div>
-            </div>
-
-            {/* Listahan ng mga kulay at deskripsyon ng chart (Legends) */}
-            <div className="space-y-2.5 font-sans">
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 bg-emerald-500 rounded-xs inline-block" />
-                <div>
-                  <span className="block text-xs font-bold text-slate-700 leading-none">Employed</span>
-                  <span className="block text-[10px] text-slate-400 mt-0.5">{employedAlumni} Graduates &bull; {pieSegments.employed}%</span>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 bg-violet-500 rounded-xs inline-block" />
-                <div>
-                  <span className="block text-xs font-bold text-slate-700 leading-none">Freelance</span>
-                  <span className="block text-[10px] text-slate-400 mt-0.5">{freelanceAlumni} Graduates &bull; {pieSegments.freelance}%</span>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 bg-amber-500 rounded-xs inline-block" />
-                <div>
-                  <span className="block text-xs font-bold text-slate-700 leading-none">Self-Employed</span>
-                  <span className="block text-[10px] text-slate-400 mt-0.5">{selfEmployedAlumni} Graduates &bull; {pieSegments.self}%</span>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 bg-blue-500 rounded-xs inline-block" />
-                <div>
-                  <span className="block text-xs font-bold text-slate-700 leading-none">Further Studies</span>
-                  <span className="block text-[10px] text-slate-400 mt-0.5">{furtherStudiesAlumni} Graduates &bull; {pieSegments.furtherStudies}%</span>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 bg-rose-500 rounded-xs inline-block" />
-                <div>
-                  <span className="block text-xs font-bold text-slate-700 leading-none">Unemployed</span>
-                  <span className="block text-[10px] text-slate-400 mt-0.5">{unemployedAlumni} Graduates &bull; {pieSegments.unemployed}%</span>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 bg-slate-400 rounded-xs inline-block" />
-                <div>
-                  <span className="block text-xs font-bold text-slate-700 leading-none">Not Yet Answered</span>
-                  <span className="block text-[10px] text-slate-400 mt-0.5">{totalNotAnswered} Graduates &bull; {pieSegments.notAnswered}%</span>
-                </div>
-              </div>
-            </div>
+        <div className="bg-white p-5 sm:p-6 rounded-xl shadow-xs border border-slate-100 flex flex-col">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-55">
+            <h2 className="text-sm font-bold text-slate-800 uppercase tracking-wider">Employment Status Distribution</h2>
+            <span className="text-[10px] text-slate-400 font-semibold">Tap or hover a slice</span>
           </div>
+          
+          {(() => {
+            const donutItems = [
+              { key: 'employed', label: 'Employed', count: employedAlumni, pct: pieSegments.employed, stroke: '#10b981', dotClass: 'bg-emerald-500', offset: 0 },
+              { key: 'freelance', label: 'Freelance', count: freelanceAlumni, pct: pieSegments.freelance, stroke: '#8b5cf6', dotClass: 'bg-violet-500', offset: pieSegments.employed },
+              { key: 'self', label: 'Self-Employed', count: selfEmployedAlumni, pct: pieSegments.self, stroke: '#f59e0b', dotClass: 'bg-amber-500', offset: pieSegments.employed + pieSegments.freelance },
+              { key: 'furtherStudies', label: 'Further Studies', count: furtherStudiesAlumni, pct: pieSegments.furtherStudies, stroke: '#3b82f6', dotClass: 'bg-blue-500', offset: pieSegments.employed + pieSegments.freelance + pieSegments.self },
+              { key: 'unemployed', label: 'Unemployed', count: unemployedAlumni, pct: pieSegments.unemployed, stroke: '#ef4444', dotClass: 'bg-rose-500', offset: pieSegments.employed + pieSegments.freelance + pieSegments.self + pieSegments.furtherStudies },
+              { key: 'notAnswered', label: 'Not Yet Answered', count: totalNotAnswered, pct: pieSegments.notAnswered, stroke: '#94a3b8', dotClass: 'bg-slate-400', offset: pieSegments.employed + pieSegments.freelance + pieSegments.self + pieSegments.furtherStudies + pieSegments.unemployed }
+            ];
+
+            return (
+              <div className="flex-1 flex flex-col sm:flex-row items-center justify-center gap-6 py-4">
+                {/* Interactive SVG Donut Chart */}
+                <div className="relative w-40 h-40 shrink-0">
+                  <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
+                    <circle cx="50" cy="50" r="40" fill="none" stroke="#f8fafc" strokeWidth="12" />
+                    {donutItems.map(seg => (
+                      <circle
+                        key={seg.key}
+                        cx="50"
+                        cy="50"
+                        r="40"
+                        fill="none"
+                        stroke={seg.stroke}
+                        strokeWidth={hoveredInstSegment === seg.key ? 18 : 12}
+                        strokeDasharray={`${(seg.pct / 100) * 251.2} 251.2`}
+                        strokeDashoffset={`-${(seg.offset / 100) * 251.2}`}
+                        className="donut-chart-segment cursor-pointer"
+                        onClick={() => {
+                          setHoveredInstSegment(prev => (prev === seg.key ? null : seg.key));
+                          setTooltip(null);
+                        }}
+                        onMouseEnter={(e) => {
+                          setHoveredInstSegment(seg.key);
+                          setTooltip({
+                            x: e.clientX,
+                            y: e.clientY,
+                            title: seg.label,
+                            value: `${seg.count} Graduates (${seg.pct}%)`
+                          });
+                        }}
+                        onMouseMove={(e) => {
+                          setTooltip(prev => prev ? { ...prev, x: e.clientX, y: e.clientY } : null);
+                        }}
+                        onMouseLeave={() => {
+                          setHoveredInstSegment(null);
+                          setTooltip(null);
+                        }}
+                      />
+                    ))}
+                  </svg>
+
+                  {/* Dynamic na teksto sa gitna ng donut chart */}
+                  <div className="absolute inset-0 flex flex-col items-center justify-center bg-white rounded-full w-28 h-28 m-auto shadow-xs border border-slate-55 pointer-events-none select-none">
+                    <span className="text-[8px] text-slate-400 font-extrabold uppercase tracking-wider text-center px-1 leading-none">{centerText.label}</span>
+                    <span className="text-base font-extrabold text-[#7c191e] mt-0.5 leading-none">{centerText.value}</span>
+                    <span className="text-[7.5px] text-slate-400 font-bold mt-1 text-center px-1 leading-tight">{centerText.sub}</span>
+                  </div>
+                </div>
+
+                {/* Listahan ng mga kulay at deskripsyon ng chart (Legends - clickable/hoverable) */}
+                <div className="grid grid-cols-2 sm:grid-cols-1 gap-2 sm:gap-2.5 font-sans w-full sm:w-auto">
+                  {donutItems.map(seg => {
+                    const isActive = hoveredInstSegment === seg.key;
+                    return (
+                      <button
+                        key={seg.key}
+                        type="button"
+                        onClick={() => setHoveredInstSegment(prev => (prev === seg.key ? null : seg.key))}
+                        onMouseEnter={() => setHoveredInstSegment(seg.key)}
+                        onMouseLeave={() => setHoveredInstSegment(null)}
+                        className={`flex items-center gap-2 text-left rounded-lg px-2 py-1 transition cursor-pointer ${
+                          isActive ? 'bg-slate-100 ring-1 ring-slate-200' : 'hover:bg-slate-50'
+                        }`}
+                      >
+                        <span className={`w-3 h-3 ${seg.dotClass} rounded-xs inline-block shrink-0`} />
+                        <div className="min-w-0">
+                          <span className="block text-xs font-bold text-slate-700 leading-none truncate">{seg.label}</span>
+                          <span className="block text-[10px] text-slate-400 mt-0.5">{seg.count} Graduates &bull; {seg.pct}%</span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })()}
         </div>
 
         {/* Kard na nagpapakita ng dami ng Alumni kada Degree Program */}
@@ -851,7 +735,7 @@ export default function AdminDashboard({
 
           <div className="pt-4 border-t border-slate-100 space-y-4">
             <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider">Time to Land First Job</h3>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="p-3 bg-slate-50 border border-slate-100 rounded-lg text-center space-y-1">
                 <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Immediate</span>
                 <div className="text-lg font-black text-slate-800">{timeImmediate}</div>
@@ -873,7 +757,7 @@ export default function AdminDashboard({
                 <span className="text-[10px] text-rose-500 font-bold block">{time1YearPlusPct}% of batch</span>
               </div>
               {timeUnresponsiveCount > 0 && (
-                <div className="p-3 bg-slate-50/70 border border-slate-200/60 rounded-lg text-center space-y-1 col-span-2">
+                <div className="p-3 bg-slate-50/70 border border-slate-200/60 rounded-lg text-center space-y-1 sm:col-span-2">
                   <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Not Yet Answered</span>
                   <div className="text-lg font-black text-slate-505">{timeUnresponsiveCount}</div>
                   <span className="text-[10px] text-slate-455 font-bold block">{timeNotAnsweredPct}% of batch</span>
@@ -884,7 +768,7 @@ export default function AdminDashboard({
         </div>
 
         {/* Salary Ranges & Geographic Location/Sector Distribution */}
-        <div className="bg-white p-6 rounded-xl shadow-xs border border-slate-100 space-y-6">
+        <div className="bg-white p-5 sm:p-6 rounded-xl shadow-xs border border-slate-100 space-y-6">
           <div>
             <h2 className="text-sm font-bold text-slate-800 pb-2 border-b border-slate-100 uppercase tracking-wider">Salary Range & Geographic Layout</h2>
             <p className="text-[10px] text-slate-400 font-semibold mt-1">Monthly wage brackets, target sectors, and geographic reach.</p>
@@ -894,59 +778,59 @@ export default function AdminDashboard({
             <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider">Monthly Salary Bracket</h3>
             <div className="space-y-2.5">
               {/* Above 40k */}
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-slate-655 w-24">Above 40,000</span>
-                <div className="flex-1 mx-3 h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div className="flex items-center justify-between text-[11px] sm:text-xs gap-2">
+                <span className="text-slate-655 w-24 sm:w-28 shrink-0">Above 40,000</span>
+                <div className="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
                   <div className="h-full bg-violet-600 rounded-full" style={{ width: `${salOver40kPct}%` }} />
                 </div>
-                <span className="font-extrabold text-slate-700 w-12 text-right">{salOver40k} ({salOver40kPct}%)</span>
+                <span className="font-extrabold text-slate-700 w-16 sm:w-20 shrink-0 text-right">{salOver40k} ({salOver40kPct}%)</span>
               </div>
               {/* 30k-40k */}
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-slate-655 w-24">30,001 - 40,000</span>
-                <div className="flex-1 mx-3 h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div className="flex items-center justify-between text-[11px] sm:text-xs gap-2">
+                <span className="text-slate-655 w-24 sm:w-28 shrink-0">30,001 - 40,000</span>
+                <div className="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
                   <div className="h-full bg-emerald-600 rounded-full" style={{ width: `${sal30to40kPct}%` }} />
                 </div>
-                <span className="font-extrabold text-slate-700 w-12 text-right">{sal30to40k} ({sal30to40kPct}%)</span>
+                <span className="font-extrabold text-slate-700 w-16 sm:w-20 shrink-0 text-right">{sal30to40k} ({sal30to40kPct}%)</span>
               </div>
               {/* 20k-30k */}
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-slate-655 w-24">20,001 - 30,000</span>
-                <div className="flex-1 mx-3 h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div className="flex items-center justify-between text-[11px] sm:text-xs gap-2">
+                <span className="text-slate-655 w-24 sm:w-28 shrink-0">20,001 - 30,000</span>
+                <div className="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
                   <div className="h-full bg-blue-600 rounded-full" style={{ width: `${sal20to30kPct}%` }} />
                 </div>
-                <span className="font-extrabold text-slate-700 w-12 text-right">{sal20to30k} ({sal20to30kPct}%)</span>
+                <span className="font-extrabold text-slate-700 w-16 sm:w-20 shrink-0 text-right">{sal20to30k} ({sal20to30kPct}%)</span>
               </div>
               {/* 10k-20k */}
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-slate-655 w-24">10,000 - 20,000</span>
-                <div className="flex-1 mx-3 h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div className="flex items-center justify-between text-[11px] sm:text-xs gap-2">
+                <span className="text-slate-655 w-24 sm:w-28 shrink-0">10,000 - 20,000</span>
+                <div className="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
                   <div className="h-full bg-amber-500 rounded-full" style={{ width: `${sal10to20kPct}%` }} />
                 </div>
-                <span className="font-extrabold text-slate-700 w-12 text-right">{sal10to20k} ({sal10to20kPct}%)</span>
+                <span className="font-extrabold text-slate-700 w-16 sm:w-20 shrink-0 text-right">{sal10to20k} ({sal10to20kPct}%)</span>
               </div>
               {/* Under 10k */}
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-slate-655 w-24">Under 10,000</span>
-                <div className="flex-1 mx-3 h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div className="flex items-center justify-between text-[11px] sm:text-xs gap-2">
+                <span className="text-slate-655 w-24 sm:w-28 shrink-0">Under 10,000</span>
+                <div className="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
                   <div className="h-full bg-rose-500 rounded-full" style={{ width: `${salUnder10kPct}%` }} />
                 </div>
-                <span className="font-extrabold text-slate-700 w-12 text-right">{salUnder10k} ({salUnder10kPct}%)</span>
+                <span className="font-extrabold text-slate-700 w-16 sm:w-20 shrink-0 text-right">{salUnder10k} ({salUnder10kPct}%)</span>
               </div>
               {/* Not Yet Answered */}
               {salUnresponsiveCount > 0 && (
-                <div className="flex items-center justify-between text-xs border-t border-slate-50 pt-2.5">
-                  <span className="text-slate-400 w-24">Not Yet Answered</span>
-                  <div className="flex-1 mx-3 h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div className="flex items-center justify-between text-[11px] sm:text-xs gap-2 border-t border-slate-50 pt-2.5">
+                  <span className="text-slate-400 w-24 sm:w-28 shrink-0">Not Yet Answered</span>
+                  <div className="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
                     <div className="h-full bg-slate-400 rounded-full" style={{ width: `${salNotAnsweredPct}%` }} />
                   </div>
-                  <span className="font-extrabold text-slate-500 w-12 text-right">{salUnresponsiveCount} ({salNotAnsweredPct}%)</span>
+                  <span className="font-extrabold text-slate-500 w-16 sm:w-20 shrink-0 text-right">{salUnresponsiveCount} ({salNotAnsweredPct}%)</span>
                 </div>
               )}
             </div>
           </div>
 
-          <div className="pt-4 border-t border-slate-100 grid grid-cols-2 gap-4">
+          <div className="pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Sector */}
             <div className="space-y-2">
               <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider">Employment Sector</h3>
@@ -971,7 +855,7 @@ export default function AdminDashboard({
             </div>
 
             {/* Location */}
-            <div className="space-y-2 border-l border-slate-100 pl-4">
+            <div className="space-y-2 pt-3 sm:pt-0 border-t sm:border-t-0 sm:border-l border-slate-100 sm:pl-4">
               <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider">Geographic Reach</h3>
               <div className="space-y-1.5 text-[11px] font-semibold text-slate-600">
                 <div className="flex justify-between">
@@ -1043,7 +927,11 @@ export default function AdminDashboard({
       {tooltip && (
         <div 
           className="fixed bg-slate-900 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg shadow-xl pointer-events-none z-50 border border-slate-805"
-          style={{ left: `${tooltip.x + 10}px`, top: `${tooltip.y - 10}px`, transform: 'translate(-50%, -100%)' }}
+          style={{
+            left: `${Math.min(Math.max(tooltip.x, 90), (typeof window !== 'undefined' ? window.innerWidth : 800) - 90)}px`,
+            top: `${Math.max(tooltip.y - 12, 48)}px`,
+            transform: 'translate(-50%, -100%)'
+          }}
         >
           <div className="text-[#cca43b] font-extrabold uppercase text-[9px] mb-0.5">{tooltip.title}</div>
           <div className="text-white font-bold">{tooltip.value}</div>

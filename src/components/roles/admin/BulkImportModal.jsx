@@ -428,8 +428,8 @@ export default function BulkImportModal({ alumniList = [], activeUser, onImportA
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-fade-in font-sans">
-      <div className="bg-white w-full max-w-3xl h-full max-h-[90vh] md:h-[600px] shadow-2xl rounded-2xl overflow-hidden flex flex-col border border-slate-100 relative">
+    <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-2.5 sm:p-4 animate-fade-in font-sans">
+      <div className="bg-white w-full max-w-3xl max-h-[90dvh] shadow-2xl rounded-2xl overflow-hidden flex flex-col border border-slate-100 relative">
         
         {/* FIXED MODAL HEADER - Header ng modal na nakapako sa itaas */}
         <div className="sticky top-0 bg-white border-b border-slate-150 px-6 py-4 flex items-center justify-between z-10 no-print-resume">
@@ -622,7 +622,7 @@ export default function BulkImportModal({ alumniList = [], activeUser, onImportA
                 </select>
               </div>
 
-              <div className="border border-slate-150 rounded-lg overflow-hidden bg-white max-h-[220px] overflow-y-auto">
+              <div className="border border-slate-150 rounded-lg overflow-auto bg-white max-h-[220px]">
                 <table className="w-full text-left text-[11px]">
                   <thead>
                     <tr className="bg-slate-50 border-b border-slate-100 font-bold text-slate-400 uppercase tracking-widest text-[9px]">
@@ -686,7 +686,7 @@ export default function BulkImportModal({ alumniList = [], activeUser, onImportA
         </div>
  
         {/* FIXED MODAL FOOTER - Footer ng modal na nakapako sa ibaba */}
-        <div className="sticky bottom-0 bg-slate-50 border-t border-slate-100 px-6 py-4 flex items-center justify-between z-10 no-print-resume">
+        <div className="sticky bottom-0 bg-slate-50 border-t border-slate-100 px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 z-10 no-print-resume">
           <div className="text-[10px] text-slate-400 font-bold max-w-sm">
             {hasErrors && (
               <span className="text-amber-650 flex items-center gap-1 font-extrabold">

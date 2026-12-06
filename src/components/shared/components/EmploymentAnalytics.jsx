@@ -179,7 +179,7 @@ export default function EmploymentAnalytics({ filteredAlumni = [] }) {
   return (
     <div className="space-y-6">
       {/* 3. KPI Statistics Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* KPI 1: Employment Rate */}
         <div className="bg-white p-5 rounded-xl border border-slate-100 flex items-center justify-between shadow-xs">
           <div className="space-y-1">

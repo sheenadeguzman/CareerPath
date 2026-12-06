@@ -276,7 +276,7 @@ export default function SkillsMatchingView({ jobPostings = [], alumniList = [], 
                     className="fixed inset-0 z-10" 
                     onClick={() => setExportDropdownOpen(false)}
                   />
-                  <div className="absolute right-0 mt-1.5 w-44 bg-white border border-slate-200 rounded-lg shadow-lg z-20 py-1 animate-fade-in text-slate-750 text-xs font-extrabold font-sans">
+                  <div className="absolute left-0 sm:left-auto sm:right-0 mt-1.5 w-44 bg-white border border-slate-200 rounded-lg shadow-lg z-20 py-1 animate-fade-in text-slate-750 text-xs font-extrabold font-sans">
                     <button
                       onClick={() => {
                         setExportDropdownOpen(false);
@@ -396,7 +396,7 @@ export default function SkillsMatchingView({ jobPostings = [], alumniList = [], 
 
           {/* Listahan ng mga katugmang talent o graduates na qualified sa trabaho base sa profile match */}
           <div className="lg:col-span-2 bg-white rounded-xl shadow-xs border border-slate-100 p-6 space-y-5">
-            <div className="border-b border-slate-100 pb-3 flex justify-between items-center">
+            <div className="border-b border-slate-100 pb-3 flex flex-wrap justify-between items-center gap-2">
               <span className="text-xs font-bold text-slate-800 uppercase tracking-wider">Matching Graduates Profile Pool ({matchedAlumni.length})</span>
               <span className="text-[10px] bg-amber-500 text-slate-950 px-2 py-0.5 rounded-full font-extrabold">Hybrid Match Score Engine</span>
             </div>
@@ -496,8 +496,8 @@ export default function SkillsMatchingView({ jobPostings = [], alumniList = [], 
 
       {/* Opportunity Invitation / Contact Candidate Modal */}
       {contactCandidate && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in font-sans">
-          <div className="bg-white rounded-2xl shadow-2xl border border-slate-100 max-w-lg w-full overflow-hidden flex flex-col">
+        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4 animate-fade-in font-sans">
+          <div className="bg-white rounded-2xl shadow-2xl border border-slate-100 max-w-lg w-full max-h-[90dvh] overflow-y-auto flex flex-col">
             <div className="p-4 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-lg bg-[#1e4620]/10 flex items-center justify-center text-[#1e4620]">
@@ -518,7 +518,7 @@ export default function SkillsMatchingView({ jobPostings = [], alumniList = [], 
 
             <div className="p-5 space-y-4 text-xs">
               {/* Candidate Info Card */}
-              <div className="p-3 bg-slate-50 rounded-xl border border-slate-100 flex items-center justify-between">
+              <div className="p-3 bg-slate-50 rounded-xl border border-slate-100 flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h4 className="font-bold text-slate-800 text-sm">{contactCandidate.alumni.name}</h4>
                   <p className="text-[11px] text-slate-500 font-medium">

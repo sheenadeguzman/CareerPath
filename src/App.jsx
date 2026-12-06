@@ -74,7 +74,7 @@ function applyAccentTheme(themeName) {
         body.compact-sidebar aside nav button { justify-content: center !important; padding-left: 0 !important; padding-right: 0 !important; }
         body.compact-sidebar aside nav button span { display: none !important; }
         body.compact-sidebar aside nav button svg { width: 1.25rem !important; height: 1.25rem !important; margin: 0 auto !important; }
-        body.compact-sidebar aside div { display: none !important; }
+        body.compact-sidebar aside > div { display: none !important; }
       }
     `;
   }
@@ -267,7 +267,7 @@ export default function App() {
   }
 
   return (
-    <div className="h-screen bg-slate-50 flex flex-col font-sans overflow-hidden">
+    <div className="h-[100dvh] bg-slate-50 flex flex-col font-sans overflow-hidden">
 
       {/* Visual top indicator strip gamit ang opisyal na berdeng kulay ng eskwelahan */}
       <div className="bg-[#1e4620] h-1 w-full shrink-0" />
@@ -313,8 +313,8 @@ export default function App() {
         {/* =========================================================================
             CORE STAGE WINDOW: Ipinapakita ang active view base sa currentTab state
             ========================================================================= */}
-        <main id="main-content-stage" className="flex-1 overflow-y-auto min-h-0 h-full w-full bg-slate-50 font-sans transition-all duration-300">
-          <div className="max-w-7xl mx-auto p-4 md:p-8 space-y-6">
+        <main id="main-content-stage" className="flex-1 overflow-y-auto overflow-x-hidden min-h-0 h-full w-full bg-slate-50 font-sans transition-all duration-300">
+          <div className="max-w-7xl mx-auto p-3 sm:p-4 md:p-8 space-y-6">
 
             {/* Dashboard View: Nagpapakita ng stats summaries para sa admin, chairperson, employer, o alumni */}
             {currentTab === 'Dashboard' && (
@@ -479,8 +479,8 @@ export default function App() {
         return (
           <div
             id="save-success-toast"
-            className={`fixed bottom-6 right-6 ${isWarning ? 'bg-rose-950 border-rose-500/80' : 'bg-[#7c191e] border-amber-400'
-              } text-white border shadow-2xl px-4 py-3 rounded-xl flex items-center gap-3 z-50 animate-fade-in font-sans max-w-sm`}
+            className={`fixed bottom-4 left-4 right-4 sm:bottom-6 sm:left-auto sm:right-6 ${isWarning ? 'bg-rose-950 border-rose-500/80' : 'bg-[#7c191e] border-amber-400'
+              } text-white border shadow-2xl px-4 py-3 rounded-xl flex items-center gap-3 z-50 animate-fade-in font-sans sm:max-w-sm`}
           >
             <div className={`w-5 h-5 ${isWarning ? 'bg-rose-500 text-white' : 'bg-amber-400 text-slate-900'
               } rounded-full flex items-center justify-center font-black text-xs shrink-0 select-none`}>
@@ -499,7 +499,7 @@ export default function App() {
 
       {/* PWA Floating Install Banner for Mobile/Browser */}
       {showInstallBanner && (
-        <div className="fixed bottom-6 left-6 right-6 md:left-auto md:max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl rounded-2xl p-5 z-[100] animate-fade-in flex flex-col gap-3 font-sans">
+        <div className="fixed bottom-4 left-4 right-4 sm:bottom-6 sm:left-auto sm:right-6 md:max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl rounded-2xl p-4 sm:p-5 z-[100] animate-fade-in flex flex-col gap-3 font-sans">
           <div className="flex items-start gap-3">
             <div className="w-12 h-12 bg-white rounded-xl flex items-center justify-center shadow-md shrink-0 overflow-hidden border border-slate-100 p-1">
               <img src="/assets/logo.png" alt="BSC Logo" className="w-full h-full object-contain" />

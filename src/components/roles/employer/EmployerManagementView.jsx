@@ -242,9 +242,9 @@ export default function EmployerManagementView({ employers, activeUser, onSaveEm
       {/* MODAL FORM PARA SA PAGDARAGDAG NG BAGONG EMPLOYER          */}
       {/* ========================================================== */}
       {isAdding && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-fade-in font-sans">
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-2.5 sm:p-4 animate-fade-in font-sans">
           
-          <div className="bg-white w-full max-w-lg h-[540px] shadow-2xl rounded-2xl overflow-hidden flex flex-col border border-slate-100 relative animate-scale-up">
+          <div className="bg-white w-full max-w-lg max-h-[90dvh] shadow-2xl rounded-2xl overflow-hidden flex flex-col border border-slate-100 relative animate-scale-up">
             
             {/* FIXED HEADER - Nakapako sa itaas na Header ng modal */}
             <div className="sticky top-0 bg-white border-b border-slate-100 px-6 py-4 flex items-center justify-between z-10">
@@ -486,8 +486,8 @@ export default function EmployerManagementView({ employers, activeUser, onSaveEm
         );
 
         return (
-          <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-fade-in font-sans">
-            <div className="bg-white w-full max-w-lg shadow-2xl rounded-2xl overflow-hidden flex flex-col border border-slate-100 relative animate-scale-up">
+          <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-2.5 sm:p-4 animate-fade-in font-sans">
+            <div className="bg-white w-full max-w-lg max-h-[90dvh] shadow-2xl rounded-2xl overflow-hidden flex flex-col border border-slate-100 relative animate-scale-up">
               
               {/* Modal Header */}
               <div className="bg-slate-50 border-b border-slate-100 px-6 py-4 flex items-center justify-between">
@@ -508,9 +508,9 @@ export default function EmployerManagementView({ employers, activeUser, onSaveEm
               </div>
 
               {/* Modal Body */}
-              <div className="p-6 overflow-y-auto max-h-[300px] text-xs font-semibold space-y-3">
+              <div className="p-4 sm:p-6 overflow-y-auto flex-1 text-xs font-semibold space-y-3">
                 {companyGrads.length > 0 ? (
-                  <div className="border border-slate-200 rounded-lg overflow-hidden">
+                  <div className="border border-slate-200 rounded-lg overflow-x-auto">
                     <table className="w-full text-left">
                       <thead>
                         <tr className="bg-slate-50 border-b border-slate-100 text-[10px] text-slate-450 font-bold uppercase tracking-wider">

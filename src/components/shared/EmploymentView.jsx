@@ -423,7 +423,7 @@ export default function EmploymentView({ alumniList = [], activeUser }) {
                     className="fixed inset-0 z-10" 
                     onClick={() => setExportDropdownOpen(false)}
                   />
-                  <div className="absolute right-0 mt-1.5 w-44 bg-white border border-slate-200 rounded-lg shadow-lg z-20 py-1 animate-fade-in text-slate-750 text-xs font-extrabold font-sans">
+                  <div className="absolute left-0 sm:left-auto sm:right-0 mt-1.5 w-44 bg-white border border-slate-200 rounded-lg shadow-lg z-20 py-1 animate-fade-in text-slate-750 text-xs font-extrabold font-sans">
                     <button
                       onClick={() => {
                         setExportDropdownOpen(false);
@@ -576,8 +576,8 @@ export default function EmploymentView({ alumniList = [], activeUser }) {
       </div>
       
       {/* Dynamic Geographical Map Hotspots Card */}
-      <div className="bg-white rounded-xl shadow-xs border border-slate-100 p-5 space-y-4 font-sans">
-        <div className="flex justify-between items-center border-b border-slate-50 pb-2">
+      <div className="bg-white rounded-xl shadow-xs border border-slate-100 p-4 sm:p-5 space-y-4 font-sans">
+        <div className="flex flex-wrap justify-between items-center gap-2 border-b border-slate-50 pb-2">
           <div>
             <span className="block text-xs font-bold text-slate-800 uppercase tracking-wider">
               Interactive Geographical Hotspot Locator
@@ -594,7 +594,7 @@ export default function EmploymentView({ alumniList = [], activeUser }) {
         {/* Leaflet Map Div Container */}
         <div 
           ref={mapContainerRef} 
-          className="h-80 w-full rounded-xl border border-slate-100/80 shadow-inner bg-slate-50 relative overflow-hidden z-10"
+          className="h-60 sm:h-72 md:h-80 w-full rounded-xl border border-slate-100/80 shadow-inner bg-slate-50 relative overflow-hidden z-10"
         />
       </div>
 

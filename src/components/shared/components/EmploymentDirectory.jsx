@@ -8,7 +8,7 @@ import {
 export default function EmploymentDirectory({ filteredAlumni = [] }) {
   return (
     <div className="bg-white rounded-xl border border-slate-100 p-5 space-y-4 shadow-sm">
-      <div className="flex justify-between items-center border-b border-slate-50 pb-2.5">
+      <div className="flex flex-wrap justify-between items-center gap-2 border-b border-slate-50 pb-2.5">
         <div className="flex items-center gap-1.5">
           <Users className="w-4.5 h-4.5 text-[#7c191e]" />
           <span className="text-xs font-bold text-slate-800 uppercase tracking-wider">Filtered Graduates Directory</span>
@@ -77,7 +77,7 @@ export default function EmploymentDirectory({ filteredAlumni = [] }) {
                         <Building className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                         <span>{al.employerName}</span>
                       </div>
-                      <div className="flex justify-between items-center text-[9px] font-bold text-slate-400 pt-1 border-t border-slate-50/50 mt-1">
+                      <div className="flex flex-wrap justify-between items-center gap-1.5 text-[9px] font-bold text-slate-400 pt-1 border-t border-slate-50/50 mt-1">
                         <span>WAGE: <strong className="text-slate-700">{al.monthlyIncome || 'N/A'}</strong></span>
                         <span>LANDED: <strong className="text-slate-700 uppercase">{al.timeToFirstJob || 'N/A'}</strong></span>
                       </div>

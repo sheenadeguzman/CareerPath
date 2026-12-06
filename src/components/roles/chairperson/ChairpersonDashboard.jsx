@@ -262,7 +262,7 @@ export default function ChairpersonDashboard({
                     className="fixed inset-0 z-10" 
                     onClick={() => setExportDropdownOpen(false)}
                   />
-                  <div className="absolute right-0 mt-1.5 w-44 bg-white border border-slate-200 rounded-lg shadow-lg z-20 py-1 animate-fade-in text-slate-750 text-xs font-extrabold font-sans">
+                  <div className="absolute left-0 sm:left-auto sm:right-0 mt-1.5 w-44 bg-white border border-slate-200 rounded-lg shadow-lg z-20 py-1 animate-fade-in text-slate-750 text-xs font-extrabold font-sans">
                     <button
                       onClick={() => {
                         setExportDropdownOpen(false);
@@ -467,193 +467,93 @@ export default function ChairpersonDashboard({
         <div className="lg:col-span-3 space-y-6 select-none">
           
           {/* Interactive SVG Donut chart para sa pamamahagi ng employment status */}
-          <div className="bg-white p-5 rounded-xl border border-slate-100 flex flex-col sm:flex-row items-center justify-center gap-6 shadow-sm">
-            <div className="relative w-36 h-36 shrink-0">
-              <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
-                <circle cx="50" cy="50" r="40" fill="none" stroke="#f8fafc" strokeWidth="12" />
-                
-                {/* Segment para sa Employed */}
-                <circle cx="50" cy="50" r="40" fill="none" stroke="#10b981" 
-                  strokeWidth={hoveredDeptSegment === 'employed' ? 18 : 12}
-                  strokeDasharray={`${(pieSegments.employed / 100) * 251.2} 251.2`} 
-                  strokeDashoffset="0"
-                  className="donut-chart-segment cursor-pointer"
-                  onMouseEnter={(e) => {
-                    setHoveredDeptSegment('employed');
-                    setTooltip({
-                      x: e.clientX,
-                      y: e.clientY,
-                      title: 'Employed',
-                      value: `${employedAlumni} Graduates (${pieSegments.employed}%)`
-                    });
-                  }}
-                  onMouseMove={(e) => {
-                    setTooltip(prev => prev ? { ...prev, x: e.clientX, y: e.clientY } : null);
-                  }}
-                  onMouseLeave={() => {
-                    setHoveredDeptSegment(null);
-                    setTooltip(null);
-                  }}
-                />
+          {(() => {
+            const deptDonutItems = [
+              { key: 'employed', label: 'Employed', count: employedAlumni, pct: pieSegments.employed, stroke: '#10b981', dotClass: 'bg-emerald-500', offset: 0 },
+              { key: 'freelance', label: 'Freelance', count: freelanceAlumni, pct: pieSegments.freelance, stroke: '#8b5cf6', dotClass: 'bg-violet-500', offset: pieSegments.employed },
+              { key: 'self', label: 'Self-Employed', count: selfEmployedAlumni, pct: pieSegments.self, stroke: '#f59e0b', dotClass: 'bg-amber-500', offset: pieSegments.employed + pieSegments.freelance },
+              { key: 'furtherStudies', label: 'Further Studies', count: furtherStudiesAlumni, pct: pieSegments.furtherStudies, stroke: '#3b82f6', dotClass: 'bg-blue-500', offset: pieSegments.employed + pieSegments.freelance + pieSegments.self },
+              { key: 'unemployed', label: 'Unemployed', count: unemployedAlumni, pct: pieSegments.unemployed, stroke: '#ef4444', dotClass: 'bg-rose-500', offset: pieSegments.employed + pieSegments.freelance + pieSegments.self + pieSegments.furtherStudies },
+              { key: 'notAnswered', label: 'Not Yet Answered', count: totalNotAnsweredDept, pct: pieSegments.notAnswered, stroke: '#94a3b8', dotClass: 'bg-slate-400', offset: pieSegments.employed + pieSegments.freelance + pieSegments.self + pieSegments.furtherStudies + pieSegments.unemployed }
+            ];
 
-                {/* Segment para sa Freelance */}
-                <circle cx="50" cy="50" r="40" fill="none" stroke="#8b5cf6" 
-                  strokeWidth={hoveredDeptSegment === 'freelance' ? 18 : 12}
-                  strokeDasharray={`${(pieSegments.freelance / 100) * 251.2} 251.2`} 
-                  strokeDashoffset={`-${(pieSegments.employed / 100) * 251.2}`}
-                  className="donut-chart-segment cursor-pointer"
-                  onMouseEnter={(e) => {
-                    setHoveredDeptSegment('freelance');
-                    setTooltip({
-                      x: e.clientX,
-                      y: e.clientY,
-                      title: 'Freelance',
-                      value: `${freelanceAlumni} Graduates (${pieSegments.freelance}%)`
-                    });
-                  }}
-                  onMouseMove={(e) => {
-                    setTooltip(prev => prev ? { ...prev, x: e.clientX, y: e.clientY } : null);
-                  }}
-                  onMouseLeave={() => {
-                    setHoveredDeptSegment(null);
-                    setTooltip(null);
-                  }}
-                />
-
-                {/* Segment para sa Self-Employed */}
-                <circle cx="50" cy="50" r="40" fill="none" stroke="#f59e0b" 
-                  strokeWidth={hoveredDeptSegment === 'self' ? 18 : 12}
-                  strokeDasharray={`${(pieSegments.self / 100) * 251.2} 251.2`} 
-                  strokeDashoffset={`-${((pieSegments.employed + pieSegments.freelance) / 100) * 251.2}`}
-                  className="donut-chart-segment cursor-pointer"
-                  onMouseEnter={(e) => {
-                    setHoveredDeptSegment('self');
-                    setTooltip({
-                      x: e.clientX,
-                      y: e.clientY,
-                      title: 'Self-Employed',
-                      value: `${selfEmployedAlumni} Graduates (${pieSegments.self}%)`
-                    });
-                  }}
-                  onMouseMove={(e) => {
-                    setTooltip(prev => prev ? { ...prev, x: e.clientX, y: e.clientY } : null);
-                  }}
-                  onMouseLeave={() => {
-                    setHoveredDeptSegment(null);
-                    setTooltip(null);
-                  }}
-                />
-
-                {/* Segment para sa Further Studies */}
-                <circle cx="50" cy="50" r="40" fill="none" stroke="#3b82f6" 
-                  strokeWidth={hoveredDeptSegment === 'furtherStudies' ? 18 : 12}
-                  strokeDasharray={`${(pieSegments.furtherStudies / 100) * 251.2} 251.2`} 
-                  strokeDashoffset={`-${((pieSegments.employed + pieSegments.freelance + pieSegments.self) / 100) * 251.2}`}
-                  className="donut-chart-segment cursor-pointer"
-                  onMouseEnter={(e) => {
-                    setHoveredDeptSegment('furtherStudies');
-                    setTooltip({
-                      x: e.clientX,
-                      y: e.clientY,
-                      title: 'Further Studies',
-                      value: `${furtherStudiesAlumni} Graduates (${pieSegments.furtherStudies}%)`
-                    });
-                  }}
-                  onMouseMove={(e) => {
-                    setTooltip(prev => prev ? { ...prev, x: e.clientX, y: e.clientY } : null);
-                  }}
-                  onMouseLeave={() => {
-                    setHoveredDeptSegment(null);
-                    setTooltip(null);
-                  }}
-                />
-
-                {/* Segment para sa Unemployed */}
-                <circle cx="50" cy="50" r="40" fill="none" stroke="#ef4444" 
-                  strokeWidth={hoveredDeptSegment === 'unemployed' ? 18 : 12}
-                  strokeDasharray={`${(pieSegments.unemployed / 100) * 251.2} 251.2`} 
-                  strokeDashoffset={`-${((pieSegments.employed + pieSegments.freelance + pieSegments.self + pieSegments.furtherStudies) / 100) * 251.2}`}
-                  className="donut-chart-segment cursor-pointer"
-                  onMouseEnter={(e) => {
-                    setHoveredDeptSegment('unemployed');
-                    setTooltip({
-                      x: e.clientX,
-                      y: e.clientY,
-                      title: 'Unemployed',
-                      value: `${unemployedAlumni} Graduates (${pieSegments.unemployed}%)`
-                    });
-                  }}
-                  onMouseMove={(e) => {
-                    setTooltip(prev => prev ? { ...prev, x: e.clientX, y: e.clientY } : null);
-                  }}
-                  onMouseLeave={() => {
-                    setHoveredDeptSegment(null);
-                    setTooltip(null);
-                  }}
-                />
-
-                {/* Segment para sa Not Yet Answered */}
-                <circle cx="50" cy="50" r="40" fill="none" stroke="#94a3b8" 
-                  strokeWidth={hoveredDeptSegment === 'notAnswered' ? 18 : 12}
-                  strokeDasharray={`${(pieSegments.notAnswered / 100) * 251.2} 251.2`} 
-                  strokeDashoffset={`-${((pieSegments.employed + pieSegments.freelance + pieSegments.self + pieSegments.furtherStudies + pieSegments.unemployed) / 100) * 251.2}`}
-                  className="donut-chart-segment cursor-pointer"
-                  onMouseEnter={(e) => {
-                    setHoveredDeptSegment('notAnswered');
-                    setTooltip({
-                      x: e.clientX,
-                      y: e.clientY,
-                      title: 'Not Yet Answered',
-                      value: `${totalNotAnsweredDept} Graduates (${pieSegments.notAnswered}%)`
-                    });
-                  }}
-                  onMouseMove={(e) => {
-                    setTooltip(prev => prev ? { ...prev, x: e.clientX, y: e.clientY } : null);
-                  }}
-                  onMouseLeave={() => {
-                    setHoveredDeptSegment(null);
-                    setTooltip(null);
-                  }}
-                />
-              </svg>
-              <div className="absolute inset-0 flex flex-col items-center justify-center bg-white rounded-full w-24 h-24 m-auto shadow-xs border border-slate-55 pointer-events-none select-none">
-                <span className="text-[7px] text-slate-400 font-extrabold uppercase tracking-wider text-center px-1 leading-none">{centerText.label}</span>
-                <span className="text-sm font-extrabold text-[#7c191e] mt-0.5 leading-none">{centerText.value}</span>
-                <span className="text-[6.5px] text-slate-400 font-bold mt-1 text-center px-1 leading-tight">{centerText.sub}</span>
-              </div>
-            </div>
-
-            {/* Paliwanag o legends para sa mga kulay sa donut chart */}
-            <div className="space-y-1.5">
-              <span className="block text-[10px] font-bold uppercase text-slate-400 tracking-wider">Dept Status Share</span>
-              <div className="grid grid-cols-1 gap-1">
-                <div className="flex items-center gap-1.5 text-xs font-semibold">
-                  <span className="w-2 h-2 bg-emerald-500 rounded-xs block" />
-                  <span className="text-slate-650">Employed: {employedAlumni} ({pieSegments.employed}%)</span>
+            return (
+              <div className="bg-white p-5 rounded-xl border border-slate-100 flex flex-col sm:flex-row items-center justify-center gap-6 shadow-sm">
+                <div className="relative w-36 h-36 shrink-0">
+                  <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
+                    <circle cx="50" cy="50" r="40" fill="none" stroke="#f8fafc" strokeWidth="12" />
+                    {deptDonutItems.map(seg => (
+                      <circle
+                        key={seg.key}
+                        cx="50"
+                        cy="50"
+                        r="40"
+                        fill="none"
+                        stroke={seg.stroke}
+                        strokeWidth={hoveredDeptSegment === seg.key ? 18 : 12}
+                        strokeDasharray={`${(seg.pct / 100) * 251.2} 251.2`}
+                        strokeDashoffset={`-${(seg.offset / 100) * 251.2}`}
+                        className="donut-chart-segment cursor-pointer"
+                        onClick={() => {
+                          setHoveredDeptSegment(prev => (prev === seg.key ? null : seg.key));
+                          setTooltip(null);
+                        }}
+                        onMouseEnter={(e) => {
+                          setHoveredDeptSegment(seg.key);
+                          setTooltip({
+                            x: e.clientX,
+                            y: e.clientY,
+                            title: seg.label,
+                            value: `${seg.count} Graduates (${seg.pct}%)`
+                          });
+                        }}
+                        onMouseMove={(e) => {
+                          setTooltip(prev => prev ? { ...prev, x: e.clientX, y: e.clientY } : null);
+                        }}
+                        onMouseLeave={() => {
+                          setHoveredDeptSegment(null);
+                          setTooltip(null);
+                        }}
+                      />
+                    ))}
+                  </svg>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center bg-white rounded-full w-24 h-24 m-auto shadow-xs border border-slate-55 pointer-events-none select-none">
+                    <span className="text-[7px] text-slate-400 font-extrabold uppercase tracking-wider text-center px-1 leading-none">{centerText.label}</span>
+                    <span className="text-sm font-extrabold text-[#7c191e] mt-0.5 leading-none">{centerText.value}</span>
+                    <span className="text-[6.5px] text-slate-400 font-bold mt-1 text-center px-1 leading-tight">{centerText.sub}</span>
+                  </div>
                 </div>
-                <div className="flex items-center gap-1.5 text-xs font-semibold">
-                  <span className="w-2 h-2 bg-violet-500 rounded-xs block" />
-                  <span className="text-slate-650">Freelance: {freelanceAlumni} ({pieSegments.freelance}%)</span>
-                </div>
-                <div className="flex items-center gap-1.5 text-xs font-semibold">
-                  <span className="w-2 h-2 bg-amber-500 rounded-xs block" />
-                  <span className="text-slate-650">Self-Employed: {selfEmployedAlumni} ({pieSegments.self}%)</span>
-                </div>
-                <div className="flex items-center gap-1.5 text-xs font-semibold">
-                  <span className="w-2 h-2 bg-blue-500 rounded-xs block" />
-                  <span className="text-slate-650">Further Studies: {furtherStudiesAlumni} ({pieSegments.furtherStudies}%)</span>
-                </div>
-                <div className="flex items-center gap-1.5 text-xs font-semibold">
-                  <span className="w-2 h-2 bg-rose-500 rounded-xs block" />
-                  <span className="text-slate-650">Unemployed: {unemployedAlumni} ({pieSegments.unemployed}%)</span>
-                </div>
-                <div className="flex items-center gap-1.5 text-xs font-semibold">
-                  <span className="w-2 h-2 bg-slate-400 rounded-xs block" />
-                  <span className="text-slate-655">Not Yet Answered: {totalNotAnsweredDept} ({pieSegments.notAnswered}%)</span>
+
+                {/* Paliwanag o legends para sa mga kulay sa donut chart (interactive sa touch & hover) */}
+                <div className="space-y-1.5 w-full sm:w-auto">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="block text-[10px] font-bold uppercase text-slate-400 tracking-wider">Dept Status Share</span>
+                    <span className="text-[9px] text-slate-400 font-semibold sm:hidden">Tap to inspect</span>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-1 gap-1">
+                    {deptDonutItems.map(seg => {
+                      const isActive = hoveredDeptSegment === seg.key;
+                      return (
+                        <button
+                          key={seg.key}
+                          type="button"
+                          onClick={() => setHoveredDeptSegment(prev => (prev === seg.key ? null : seg.key))}
+                          onMouseEnter={() => setHoveredDeptSegment(seg.key)}
+                          onMouseLeave={() => setHoveredDeptSegment(null)}
+                          className={`flex items-center gap-1.5 text-xs font-semibold text-left rounded-md px-1.5 py-0.5 transition cursor-pointer ${
+                            isActive ? 'bg-slate-100 ring-1 ring-slate-200' : 'hover:bg-slate-50'
+                          }`}
+                        >
+                          <span className={`w-2 h-2 ${seg.dotClass} rounded-xs block shrink-0`} />
+                          <span className="text-slate-650 truncate">{seg.label}: {seg.count} ({seg.pct}%)</span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
-            </div>
-          </div>
+            );
+          })()}
 
           {/* Seksyon para sa Curricular Relevance & Alignment */}
           <div className="bg-white p-5 rounded-xl border border-slate-100 space-y-4 shadow-sm">
@@ -754,7 +654,11 @@ export default function ChairpersonDashboard({
       {tooltip && (
         <div 
           className="fixed bg-slate-900 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg shadow-xl pointer-events-none z-50 border border-slate-800"
-          style={{ left: `${tooltip.x + 10}px`, top: `${tooltip.y - 10}px`, transform: 'translate(-50%, -100%)' }}
+          style={{
+            left: `${Math.min(Math.max(tooltip.x, 90), (typeof window !== 'undefined' ? window.innerWidth : 800) - 90)}px`,
+            top: `${Math.max(tooltip.y - 12, 48)}px`,
+            transform: 'translate(-50%, -100%)'
+          }}
         >
           <div className="text-[#cca43b] font-extrabold uppercase text-[9px] mb-0.5">{tooltip.title}</div>
           <div className="text-white font-bold">{tooltip.value}</div>

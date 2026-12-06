@@ -497,7 +497,7 @@ export default function SettingsView({ activeUser, setActiveUser, onUpdateSessio
 
               <div className="space-y-1">
                 <label className="text-slate-400 block font-bold">Username</label>
-                <div className="flex gap-2">
+                <div className="flex flex-col sm:flex-row gap-2">
                   <input
                     type="text"
                     required
@@ -688,7 +688,7 @@ export default function SettingsView({ activeUser, setActiveUser, onUpdateSessio
               </div>
 
               <div 
-                className="p-4 rounded-2xl border flex justify-between items-center"
+                className="p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                 style={{ 
                   backgroundColor: isSystemDark ? '#111827' : '#f8fafc',
                   borderColor: isSystemDark ? '#334155' : '#f1f5f9' 
@@ -763,7 +763,7 @@ export default function SettingsView({ activeUser, setActiveUser, onUpdateSessio
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2.5 flex-wrap">
-                    <span className="font-bold text-sm text-slate-900 whitespace-nowrap dark:text-slate-100">
+                    <span className="font-bold text-sm text-slate-900 dark:text-slate-100">
                       Two-Factor Authentication (2FA)
                     </span>
                     <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider whitespace-nowrap shrink-0 ${
@@ -812,7 +812,7 @@ export default function SettingsView({ activeUser, setActiveUser, onUpdateSessio
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2.5 flex-wrap">
-                    <span className="font-bold text-sm text-slate-900 whitespace-nowrap dark:text-slate-100">
+                    <span className="font-bold text-sm text-slate-900 dark:text-slate-100">
                       Inactivity Auto-Logout
                     </span>
                     <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider whitespace-nowrap shrink-0 ${

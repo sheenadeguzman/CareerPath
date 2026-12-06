@@ -90,24 +90,24 @@ export default function TracerForm({
   };
 
   return (
-    <div className="bg-white rounded-xl shadow-xs border border-slate-100 animate-fade-in no-print-resume flex flex-col max-h-[72vh] overflow-hidden">
+    <div className="bg-white rounded-xl shadow-xs border border-slate-100 animate-fade-in no-print-resume flex flex-col md:max-h-[78vh] overflow-hidden">
 
       {/* Header Section: Nagpapakita ng pamagat ng sheet at ang kasalukuyang Profile Completeness Rate */}
-      <div className="p-6 pb-4 border-b border-slate-100 flex justify-between items-center shrink-0 bg-white rounded-t-xl">
+      <div className="p-4 sm:p-6 pb-4 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 shrink-0 bg-white rounded-t-xl">
         <div>
           <h2 className="text-sm font-extrabold text-[#7c191e] uppercase tracking-wider">Graduate Tracer Intake Sheet</h2>
           <span className="block text-[10px] text-slate-400 mt-0.5 font-bold leading-normal">
             Fill out your personal, academic, and employment information for official institutional records. (Punan ang iyong mga personal, akademiko, at propesyonal na impormasyon para sa opisyal na talaan ng kolehiyo.)
           </span>
         </div>
-        <div className="text-right">
+        <div className="text-left sm:text-right shrink-0">
           <span className="block text-[9px] text-slate-400 font-bold uppercase tracking-wider">Profile Completeness</span>
           <span className="text-xs font-extrabold text-[#cca43b]">{selfEditForm.profileCompleteness}% Verified</span>
         </div>
       </div>
 
       {/* Main Scrollable Form Area */}
-      <form onSubmit={handleFormSubmitWithConsent} className="flex-1 overflow-y-auto px-6 pt-6 pb-0 space-y-6 text-xs font-semibold text-slate-655">
+      <form onSubmit={handleFormSubmitWithConsent} className="flex-1 overflow-y-auto px-4 sm:px-6 pt-5 sm:pt-6 pb-0 space-y-6 text-xs font-semibold text-slate-655">
 
         {/* Profile Picture Upload Section: Dito pwedeng pumili ng file o mag-paste ng URL */}
         <div className="bg-slate-55 p-4 rounded-xl border border-slate-100 flex flex-col sm:flex-row items-center gap-4">

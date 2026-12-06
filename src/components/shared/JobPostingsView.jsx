@@ -384,7 +384,7 @@ export default function JobPostingsView({ jobPostings = [], employers = [], acti
 
               <div className="space-y-4">
                 {/* Detalye ng Header at Pamagat (Title details) */}
-                <div className="space-y-1 pr-14">
+                <div className="space-y-1 pr-16 sm:pr-20">
                   <h3 className="text-sm font-extrabold text-slate-800">{job.jobTitle}</h3>
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="font-bold text-[11px] text-[#7c191e] uppercase">{job.employerName}</span>
@@ -622,9 +622,9 @@ export default function JobPostingsView({ jobPostings = [], employers = [], acti
       
       {/* MODAL FORM PARA SA PAGLIKHA NG BAGONG JOB POSTING          */}
       {isPosting && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-fade-in font-sans">
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-2.5 sm:p-4 animate-fade-in font-sans">
           
-          <div className="bg-white w-full max-w-lg max-h-[92vh] h-[620px] shadow-2xl rounded-2xl overflow-hidden flex flex-col border border-slate-100 relative">
+          <div className="bg-white w-full max-w-lg max-h-[90dvh] shadow-2xl rounded-2xl overflow-hidden flex flex-col border border-slate-100 relative">
             
             {/* FIXED HEADER - Nakapako sa itaas na Header ng modal */}
             <div className="sticky top-0 bg-white border-b border-slate-100 px-6 py-4 flex items-center justify-between z-10">

@@ -82,7 +82,7 @@ export default function ResumePreview({
           style={{ ...currentPaperStyle, width: '100%', boxSizing: 'border-box' }}
         >
           {/* Left Column (Sidebar) */}
-          <div className="w-full md:w-1/3 bg-[#faf6f6] border-r border-slate-100 p-8 space-y-6 flex flex-col">
+          <div className="w-full md:w-1/3 bg-[#faf6f6] border-b md:border-b-0 md:border-r border-slate-100 p-5 sm:p-8 space-y-6 flex flex-col">
             {cvOptions.showPhoto && selfEditForm?.avatar && (
               <div className="flex justify-start mb-2">
                 <img 
@@ -140,7 +140,7 @@ export default function ResumePreview({
             )}
           </div>
 
-          <div className="flex-1 p-8 space-y-6">
+          <div className="flex-1 p-5 sm:p-8 space-y-6">
             <div className="space-y-3">
               <h3 className="text-xs font-black uppercase text-[#7c191e] tracking-widest border-b border-[#7c191e] pb-1">Academic Background</h3>
               <div className="space-y-3">
@@ -221,7 +221,7 @@ export default function ResumePreview({
       <div className="resume-wrapper relative">
         {styleOverride}
         <div 
-          className="resume-container mx-auto bg-white shadow-lg p-10 border-4 border-double border-[#cca43b] text-slate-800 font-serif antialiased my-2 space-y-8 select-text"
+          className="resume-container mx-auto bg-white shadow-lg p-5 sm:p-8 md:p-10 border-4 border-double border-[#cca43b] text-slate-800 font-serif antialiased my-2 space-y-8 select-text"
           style={{ ...currentPaperStyle, width: '100%', boxSizing: 'border-box' }}
         >
           <div className="text-center space-y-2 pb-4 border-b-2 border-[#cca43b]">
@@ -357,7 +357,7 @@ export default function ResumePreview({
           style={{ ...currentPaperStyle, width: '100%', boxSizing: 'border-box' }}
         >
           {/* Left Column (Sidebar) */}
-          <div className="w-full md:w-1/3 bg-[#f2faf7] border-r border-[#064e3b]/10 p-8 space-y-6 flex flex-col">
+          <div className="w-full md:w-1/3 bg-[#f2faf7] border-b md:border-b-0 md:border-r border-[#064e3b]/10 p-5 sm:p-8 space-y-6 flex flex-col">
             {cvOptions.showPhoto && selfEditForm?.avatar && (
               <div className="flex justify-start mb-2">
                 <img 
@@ -415,7 +415,7 @@ export default function ResumePreview({
             )}
           </div>
 
-          <div className="flex-1 p-8 space-y-6">
+          <div className="flex-1 p-5 sm:p-8 space-y-6">
             <div className="space-y-3">
               <h3 className="text-xs font-black uppercase text-[#064e3b] tracking-widest border-b border-[#064e3b] pb-1">Academic Background</h3>
               <div className="space-y-3">
@@ -493,7 +493,7 @@ export default function ResumePreview({
       <div className="resume-wrapper relative">
         {styleOverride}
         <div 
-          className="resume-container mx-auto bg-white shadow-lg p-10 border-t-8 border-[#1e1b4b] text-slate-800 font-sans antialiased my-2 space-y-6 select-text"
+          className="resume-container mx-auto bg-white shadow-lg p-5 sm:p-8 md:p-10 border-t-8 border-[#1e1b4b] text-slate-800 font-sans antialiased my-2 space-y-6 select-text"
           style={{ ...currentPaperStyle, width: '100%', boxSizing: 'border-box' }}
         >
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center pb-6 border-b border-slate-200 gap-4">
@@ -630,7 +630,7 @@ export default function ResumePreview({
       <div className="resume-wrapper relative">
         {styleOverride}
         <div 
-          className="resume-container mx-auto bg-white shadow-lg p-12 border border-slate-200 text-slate-900 font-sans antialiased my-2 space-y-6 select-text"
+          className="resume-container mx-auto bg-white shadow-lg p-5 sm:p-8 md:p-12 border border-slate-200 text-slate-900 font-sans antialiased my-2 space-y-6 select-text"
           style={{ ...currentPaperStyle, width: '100%', boxSizing: 'border-box' }}
         >
           <div className="text-center space-y-1.5 pb-4 border-b border-slate-200">
@@ -764,7 +764,7 @@ export default function ResumePreview({
     <div className="resume-wrapper relative">
       {styleOverride}
       <div 
-        className="resume-container mx-auto bg-white shadow-lg p-10 border border-slate-200 text-slate-955 font-serif antialiased my-2 space-y-6 select-text"
+        className="resume-container mx-auto bg-white shadow-lg p-5 sm:p-8 md:p-10 border border-slate-200 text-slate-955 font-serif antialiased my-2 space-y-6 select-text"
         style={{ ...currentPaperStyle, width: '100%', boxSizing: 'border-box' }}
       >
         <div className="text-center space-y-1">

@@ -501,7 +501,7 @@ Batanes State College`
               </div>
 
               <div>
-                <div className="flex items-center justify-between mb-1">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 mb-1.5">
                   <label className="block text-[11px] font-extrabold text-slate-700 uppercase tracking-wider">
                     Message Body (Admin Email Content)
                   </label>
@@ -573,22 +573,22 @@ Batanes State College`
                   Target Queue ({selectedRecipientIds.length} of {currentCategoryPool.length} selected)
                 </span>
 
-                <div className="flex items-center gap-2">
-                  <div className="relative">
-                    <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
+                <div className="flex items-center gap-2 w-full sm:w-auto">
+                  <div className="relative flex-1 sm:flex-initial">
+                    <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2" />
                     <input
                       type="text"
                       placeholder="Search recipient..."
                       value={recipientSearchQuery}
                       onChange={(e) => setRecipientSearchQuery(e.target.value)}
-                      className="pl-8 pr-2.5 py-1 bg-slate-50 border border-slate-200 rounded-lg text-[11px] text-slate-700 focus:bg-white w-48 sm:w-56"
+                      className="pl-8 pr-2.5 py-1 bg-slate-50 border border-slate-200 rounded-lg text-[11px] text-slate-700 focus:bg-white w-full sm:w-56"
                     />
                   </div>
 
                   <button
                     type="button"
                     onClick={toggleSelectAll}
-                    className="px-2.5 py-1 text-[11px] font-bold text-[#1e4620] hover:bg-emerald-50 rounded-lg border border-emerald-200 cursor-pointer"
+                    className="px-2.5 py-1 text-[11px] font-bold text-[#1e4620] hover:bg-emerald-50 rounded-lg border border-emerald-200 cursor-pointer shrink-0"
                   >
                     {selectedRecipientIds.length === currentCategoryPool.length ? 'Clear All' : 'Select All'}
                   </button>
