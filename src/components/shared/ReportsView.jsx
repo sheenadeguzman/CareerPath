@@ -1406,7 +1406,7 @@ export default function ReportsView({ alumniList, activeUser, onTriggerEmail }) 
       {/* ANNEX A: CHED / ALCU-COA GRADUATE PLACEMENT ACCREDITATION SUMMARY */}
       <div className="bg-white rounded-xl shadow-xs border border-slate-100 overflow-hidden font-sans">
         <div className="p-4 border-b border-slate-100 bg-slate-50/50 flex flex-wrap justify-between items-center gap-2">
-          <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider">ANNEX A: Accreditation Summary</h3>
+          <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider">Accreditation Summary</h3>
           <span className="text-[9.5px] bg-[#cca43b] text-slate-900 px-2 py-0.5 rounded font-bold uppercase tracking-wider">Accreditation Annex</span>
         </div>
         <div className="p-5">
