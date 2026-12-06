@@ -104,7 +104,7 @@ export default function EmploymentAnalytics({ filteredAlumni = [] }) {
 
   const industryDistribution = Object.entries(industryCounts)
     .map(([industry, count]) => ({ industry, count }))
-    .concat(unregisteredCount > 0 ? [{ industry: 'Unregistered / No Response', count: unregisteredCount }] : [])
+    .concat(unregisteredCount > 0 ? [{ industry: 'Not Yet Completed / No Response', count: unregisteredCount }] : [])
     .sort((a, b) => b.count - a.count);
 
   // Group alumni by Major / Program for per-major field of employment analytics
@@ -158,7 +158,7 @@ export default function EmploymentAnalytics({ filteredAlumni = [] }) {
         ...(unemployedCount > 0 ? [{ label: 'Unemployed', count: unemployedCount, pct: Math.round((unemployedCount / total) * 100) }] : []),
         ...(furtherStudiesCount > 0 ? [{ label: 'Further Studies', count: furtherStudiesCount, pct: Math.round((furtherStudiesCount / total) * 100) }] : []),
         ...(noResponseCount > 0 ? [{ label: 'No Status Response', count: noResponseCount, pct: Math.round((noResponseCount / total) * 100) }] : []),
-        ...(unregisteredCount > 0 ? [{ label: 'Unregistered', count: unregisteredCount, pct: Math.round((unregisteredCount / total) * 100) }] : [])
+        ...(unregisteredCount > 0 ? [{ label: 'Not Yet Completed', count: unregisteredCount, pct: Math.round((unregisteredCount / total) * 100) }] : [])
       ];
 
       return {
@@ -317,11 +317,11 @@ export default function EmploymentAnalytics({ filteredAlumni = [] }) {
               </div>
             )}
 
-            {/* Unregistered */}
+            {/* Not Yet Completed */}
             {unregisteredCount > 0 && (
               <div className="space-y-1">
                 <div className="flex justify-between font-bold text-slate-705 text-[11px]">
-                  <span>Unregistered</span>
+                  <span>Not Yet Completed</span>
                   <span>{unregisteredCount} {unregisteredCount <= 1 ? 'grad' : 'grads'}</span>
                 </div>
                 <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
@@ -357,7 +357,7 @@ export default function EmploymentAnalytics({ filteredAlumni = [] }) {
             {salUnresponsiveCount > 0 && (
               <div className="space-y-1">
                 <div className="flex justify-between items-center text-[10.5px]">
-                  <span className="font-extrabold text-slate-400">No Response / Unregistered</span>
+                  <span className="font-extrabold text-slate-400">Not Yet Completed / No Response</span>
                   <span className="font-mono text-slate-455 font-bold">{salUnresponsiveCount} {salUnresponsiveCount <= 1 ? 'grad' : 'grads'} ({salUnregisteredPct}%)</span>
                 </div>
                 <div className="w-full h-1.5 bg-slate-50 rounded-full overflow-hidden border border-slate-100">
@@ -419,12 +419,12 @@ export default function EmploymentAnalytics({ filteredAlumni = [] }) {
               </div>
             </div>
           </div>
-          {/* Unregistered / No Response */}
+          {/* Not Yet Completed / No Response */}
           {courseUnresponsiveCount > 0 && (
             <div className="space-y-1">
               <div className="flex justify-between text-[11px] font-bold text-slate-705">
                 <span className="flex items-center gap-1">
-                  <span className="w-2 h-2 bg-slate-400 rounded-full block" /> Unregistered / No Response
+                  <span className="w-2 h-2 bg-slate-400 rounded-full block" /> Not Yet Completed / No Response
                 </span>
                 <span>{courseUnresponsiveCount} {courseUnresponsiveCount <= 1 ? 'grad' : 'grads'} ({courseUnregisteredPct}%)</span>
               </div>

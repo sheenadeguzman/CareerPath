@@ -483,7 +483,7 @@ export default function ReportsView({ alumniList, activeUser }) {
     '30,001 - 40,000': registeredAlumni.filter(a => a.monthlyIncome === '30,001 - 40,000').length,
     '20,001 - 30,000': registeredAlumni.filter(a => a.monthlyIncome === '20,001 - 30,000').length,
     '10,000 - 20,000': registeredAlumni.filter(a => a.monthlyIncome === '10,000 - 20,000').length,
-    ...(salUnresponsive > 0 ? { 'Unregistered / No Response': salUnresponsive } : {})
+    ...(salUnresponsive > 0 ? { 'Not Yet Completed / No Response': salUnresponsive } : {})
   };
 
   // 4. Competency mapping: kinakalkula kung ilang beses lumabas ang bawat skill at ang employment ratio nito
@@ -1107,7 +1107,7 @@ export default function ReportsView({ alumniList, activeUser }) {
                 <div key={bracket} className="space-y-1 group/row">
                   <div className="flex justify-between text-[11px] font-bold text-slate-500">
                     <span className="font-semibold group-hover/row:text-slate-700 transition-colors">
-                      {bracket}{bracket !== 'Unregistered / No Response' ? ' PHP' : ''}
+                      {bracket}{bracket !== 'Not Yet Completed / No Response' ? ' PHP' : ''}
                     </span>
                     {/* NOTE: Dynamic pluralization ng grads ( <= 1 ay 'grad' ) alinsunod sa bagong preference ng user. */}
                     <span className="text-[#1e4620] font-extrabold">{count} {count <= 1 ? 'grad' : 'grads'} ({totalPct}%)</span>
@@ -1115,7 +1115,7 @@ export default function ReportsView({ alumniList, activeUser }) {
                   <div className="h-4 w-full bg-slate-105 rounded-full overflow-hidden border border-slate-200/50 group-hover/row:border-slate-300 transition-colors">
                     <div
                       className={`h-full transition-all duration-500 rounded-full ${
-                        bracket === 'Unregistered / No Response' 
+                        bracket === 'Not Yet Completed / No Response' 
                           ? 'bg-slate-400' 
                           : 'bg-gradient-to-r from-emerald-600 to-emerald-500'
                       }`}
@@ -1187,13 +1187,13 @@ export default function ReportsView({ alumniList, activeUser }) {
               </div>
             </div>
 
-            {/* Unregistered / No Response */}
+            {/* Not Yet Completed / No Response */}
             {relatedUnresponsive > 0 && (
               <div className="space-y-1 group/alignment-unregistered">
                 <div className="flex justify-between text-[11px] font-bold text-slate-500">
                   <span className="flex items-center gap-1.5 group-hover/alignment-unregistered:text-slate-700 transition-colors">
                     <span className="w-2.5 h-2.5 bg-slate-400 rounded-xs block" />
-                    Unregistered / No Response
+                    Not Yet Completed / No Response
                   </span>
                   <span className="font-extrabold text-slate-800">{relatedUnresponsive} {relatedUnresponsive <= 1 ? 'grad' : 'grads'} ({total > 0 ? Math.round((relatedUnresponsive / total) * 100) : 0}%)</span>
                 </div>
