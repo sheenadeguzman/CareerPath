@@ -27,6 +27,7 @@ import { DEPARTMENT_TO_PROGRAMS } from '../../../bscData';
 
 import { exportToPDF } from '../../../utils/pdfExport';
 import { calculateProfileCompleteness } from '../../../utils/tracerCompleteness';
+import { DONUT_CIRCUMFERENCE, buildDonutSegments } from '../../../utils/donutChart';
 import CohortAlumniModal from '../../shared/components/CohortAlumniModal';
 
 export default function ChairpersonDashboard({ 
@@ -525,21 +526,21 @@ export default function ChairpersonDashboard({
           
           {/* Interactive SVG Donut chart para sa pamamahagi ng employment status */}
           {(() => {
-            const deptDonutItems = [
-              { key: 'employed', label: 'Employed', count: employedAlumni, pct: pieSegments.employed, stroke: '#10b981', dotClass: 'bg-emerald-500', offset: 0 },
-              { key: 'freelance', label: 'Freelance', count: freelanceAlumni, pct: pieSegments.freelance, stroke: '#8b5cf6', dotClass: 'bg-violet-500', offset: pieSegments.employed },
-              { key: 'self', label: 'Self-Employed', count: selfEmployedAlumni, pct: pieSegments.self, stroke: '#f59e0b', dotClass: 'bg-amber-500', offset: pieSegments.employed + pieSegments.freelance },
-              { key: 'furtherStudies', label: 'Further Studies', count: furtherStudiesAlumni, pct: pieSegments.furtherStudies, stroke: '#3b82f6', dotClass: 'bg-blue-500', offset: pieSegments.employed + pieSegments.freelance + pieSegments.self },
-              { key: 'unemployed', label: 'Unemployed', count: unemployedAlumni, pct: pieSegments.unemployed, stroke: '#ef4444', dotClass: 'bg-rose-500', offset: pieSegments.employed + pieSegments.freelance + pieSegments.self + pieSegments.furtherStudies },
-              { key: 'notAnswered', label: 'Not Yet Answered', count: totalNotAnsweredDept, pct: pieSegments.notAnswered, stroke: '#94a3b8', dotClass: 'bg-slate-400', offset: pieSegments.employed + pieSegments.freelance + pieSegments.self + pieSegments.furtherStudies + pieSegments.unemployed }
-            ];
+            const deptDonutItems = buildDonutSegments([
+              { key: 'employed', label: 'Employed', count: employedAlumni, pct: pieSegments.employed, stroke: '#10b981', dotClass: 'bg-emerald-500' },
+              { key: 'freelance', label: 'Freelance', count: freelanceAlumni, pct: pieSegments.freelance, stroke: '#8b5cf6', dotClass: 'bg-violet-500' },
+              { key: 'self', label: 'Self-Employed', count: selfEmployedAlumni, pct: pieSegments.self, stroke: '#f59e0b', dotClass: 'bg-amber-500' },
+              { key: 'furtherStudies', label: 'Further Studies', count: furtherStudiesAlumni, pct: pieSegments.furtherStudies, stroke: '#3b82f6', dotClass: 'bg-blue-500' },
+              { key: 'unemployed', label: 'Unemployed', count: unemployedAlumni, pct: pieSegments.unemployed, stroke: '#ef4444', dotClass: 'bg-rose-500' },
+              { key: 'notAnswered', label: 'Not Yet Answered', count: totalNotAnsweredDept, pct: pieSegments.notAnswered, stroke: '#94a3b8', dotClass: 'bg-slate-400' }
+            ]);
 
             return (
               <div className="bg-white p-5 rounded-xl border border-slate-100 flex flex-col sm:flex-row items-center justify-center gap-6 shadow-sm">
                 <div className="relative w-36 h-36 shrink-0">
                   <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
                     <circle cx="50" cy="50" r="40" fill="none" stroke="#f8fafc" strokeWidth="12" />
-                    {deptDonutItems.map(seg => (
+                    {deptDonutItems.filter(seg => seg.count > 0).map(seg => (
                       <circle
                         key={seg.key}
                         cx="50"
@@ -548,8 +549,8 @@ export default function ChairpersonDashboard({
                         fill="none"
                         stroke={seg.stroke}
                         strokeWidth={hoveredDeptSegment === seg.key ? 18 : 12}
-                        strokeDasharray={`${(seg.pct / 100) * 251.2} 251.2`}
-                        strokeDashoffset={`-${(seg.offset / 100) * 251.2}`}
+                        strokeDasharray={`${seg.exactLength} ${DONUT_CIRCUMFERENCE}`}
+                        strokeDashoffset={`-${seg.exactOffset}`}
                         className="donut-chart-segment cursor-pointer"
                         onClick={() => {
                           setHoveredDeptSegment(prev => (prev === seg.key ? null : seg.key));
