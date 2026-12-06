@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { 
   Briefcase, Calendar, MapPin, Tag, PlusCircle, Check, Users, ShieldAlert, 
   X, Mail, Phone, Globe, User, Pencil, FileText, Eye, GraduationCap, 
-  Award, Building, HardHat, FileCheck, Printer, Coins, AlertCircle 
+  Award, Building, HardHat, FileCheck, Printer, Coins, AlertCircle, ChevronDown 
 } from 'lucide-react';
 
 export default function JobPostingsView({ jobPostings = [], employers = [], activeUser, onSaveJob }) {
@@ -53,6 +53,11 @@ export default function JobPostingsView({ jobPostings = [], employers = [], acti
   const [reqInput, setReqInput] = useState('');
   const [appReqInput, setAppReqInput] = useState('');
   const [selectedNoticeJob, setSelectedNoticeJob] = useState(null);
+  const [expandedJobIds, setExpandedJobIds] = useState({});
+
+  const toggleJobExpand = (jobId) => {
+    setExpandedJobIds(prev => ({ ...prev, [jobId]: !prev[jobId] }));
+  };
 
   // Mga Coordinate ng Lokasyon (Ang BSC Main Campus sa Basco ang gitnang punto)
   const LOCATION_COORDINATES = {
@@ -349,7 +354,7 @@ export default function JobPostingsView({ jobPostings = [], employers = [], acti
       )}
 
       {/* Grid ng Bulletin Board para sa mga Job Posting */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 items-start font-sans">
         {filteredJobs.map((job) => {
           const distInfo = calculateDistance(job.location);
           const matchingEmployer = employers.find(
@@ -360,15 +365,20 @@ export default function JobPostingsView({ jobPostings = [], employers = [], acti
             job.employerName.trim().toLowerCase() === loggedInEmpName.trim().toLowerCase() ||
             job.employerName.trim().toLowerCase() === (activeUser?.name || '').trim().toLowerCase()
           );
+          const isExpanded = !!expandedJobIds[job.id];
 
           return (
-            <div key={job.id} className="bg-white rounded-xl shadow-xs border border-slate-100 p-5 flex flex-col justify-between relative overflow-hidden animate-fade-in">
+            <div key={job.id} className="bg-white rounded-xl shadow-xs border border-slate-100 p-4 sm:p-5 flex flex-col justify-between relative overflow-hidden animate-fade-in transition-all">
               
               {/* Tag ng Status sa itaas na sulok */}
-              <div className="absolute top-0 right-0 flex items-center">
+              <div className="absolute top-0 right-0 flex items-center z-10">
                 {isOwnJob && (
                   <button
-                    onClick={() => handleEditClick(job)}
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleEditClick(job);
+                    }}
                     className="p-1 text-slate-400 hover:text-[#7c191e] hover:bg-slate-50 rounded-lg transition mr-1.5 mt-1 cursor-pointer"
                     title="Edit Job Vacancy"
                   >
@@ -382,23 +392,36 @@ export default function JobPostingsView({ jobPostings = [], employers = [], acti
                 </span>
               </div>
 
-              <div className="space-y-4">
-                {/* Detalye ng Header at Pamagat (Title details) */}
-                <div className="space-y-1 pr-16 sm:pr-20">
-                  <h3 className="text-sm font-extrabold text-slate-800">{job.jobTitle}</h3>
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="font-bold text-[11px] text-[#7c191e] uppercase">{job.employerName}</span>
-                    {job.placeOfAssignment && (
-                      <span className="text-[9.5px] bg-slate-100 text-slate-700 px-2 py-0.5 rounded font-semibold flex items-center gap-1">
-                        <Building className="w-2.5 h-2.5 text-[#7c191e]" />
-                        {job.placeOfAssignment}
-                      </span>
-                    )}
+              {/* Clickable Header: Ipinapakita muna ang pamagat at company; i-click para makita ang buong detalye */}
+              <button
+                type="button"
+                onClick={() => toggleJobExpand(job.id)}
+                aria-expanded={isExpanded}
+                className="w-full text-left pr-16 sm:pr-20 cursor-pointer group focus:outline-none"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="space-y-1 min-w-0">
+                    <h3 className="text-sm font-extrabold text-slate-800 group-hover:text-[#7c191e] transition-colors">{job.jobTitle}</h3>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="font-bold text-[11px] text-[#7c191e] uppercase">{job.employerName}</span>
+                      {job.placeOfAssignment && (
+                        <span className="text-[9.5px] bg-slate-100 text-slate-700 px-2 py-0.5 rounded font-semibold flex items-center gap-1">
+                          <Building className="w-2.5 h-2.5 text-[#7c191e]" />
+                          {job.placeOfAssignment}
+                        </span>
+                      )}
+                    </div>
                   </div>
+                  <span className="mt-0.5 p-1 rounded-md text-slate-400 group-hover:text-[#7c191e] group-hover:bg-slate-100 transition shrink-0">
+                    <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${isExpanded ? 'rotate-180 text-[#7c191e]' : ''}`} />
+                  </span>
                 </div>
+              </button>
 
-                {/* Strip para sa mga istatistika (Location, Type, Salary, Salary Grade) */}
-                <div className="flex flex-wrap gap-x-4 gap-y-1.5 py-2.5 border-y border-slate-50 text-[10px] font-bold text-slate-500">
+              {isExpanded && (
+                <div className="mt-4 space-y-4 animate-fade-in">
+                  {/* Strip para sa mga istatistika (Location, Type, Salary, Salary Grade) */}
+                  <div className="flex flex-wrap gap-x-4 gap-y-1.5 py-2.5 border-y border-slate-50 text-[10px] font-bold text-slate-500">
                   <div className="flex items-center gap-1 min-w-[80px]" title="Distance from BSC Campus">
                     <MapPin className="w-3.5 h-3.5 text-[#7c191e] shrink-0" />
                     <span className="truncate">{job.location}</span>
@@ -585,28 +608,28 @@ export default function JobPostingsView({ jobPostings = [], employers = [], acti
                     </div>
                   );
                 })()}
-              </div>
+                  {/* Row ng detalye sa Footer (Deadline, Slots, at Official Notice Button) */}
+                  <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] text-slate-400 font-bold inline-flex items-center gap-1">
+                        <Calendar className="w-3.5 h-3.5" /> Deadline: {job.deadline}
+                      </span>
+                      <span className="text-[10px] text-[#7c191e] font-extrabold uppercase">
+                        • {job.slots} {job.slots <= 1 ? 'Slot' : 'Slots'}
+                      </span>
+                    </div>
 
-              {/* Row ng detalye sa Footer (Deadline, Slots, at Official Notice Button) */}
-              <div className="pt-4 mt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] text-slate-400 font-bold inline-flex items-center gap-1">
-                    <Calendar className="w-3.5 h-3.5" /> Deadline: {job.deadline}
-                  </span>
-                  <span className="text-[10px] text-[#7c191e] font-extrabold uppercase">
-                    • {job.slots} {job.slots <= 1 ? 'Slot' : 'Slots'}
-                  </span>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedNoticeJob(job)}
+                      className="px-3 py-1.5 bg-[#7c191e] hover:bg-[#5c1317] text-white text-[10px] font-bold rounded-lg transition inline-flex items-center gap-1.5 shadow-xs cursor-pointer uppercase tracking-wider"
+                      title="View Official Hiring Notice Flyer"
+                    >
+                      <Eye className="w-3.5 h-3.5" /> Official Notice
+                    </button>
+                  </div>
                 </div>
-
-                <button
-                  type="button"
-                  onClick={() => setSelectedNoticeJob(job)}
-                  className="px-3 py-1.5 bg-[#7c191e] hover:bg-[#5c1317] text-white text-[10px] font-bold rounded-lg transition inline-flex items-center gap-1.5 shadow-xs cursor-pointer uppercase tracking-wider"
-                  title="View Official Hiring Notice Flyer"
-                >
-                  <Eye className="w-3.5 h-3.5" /> Official Notice
-                </button>
-              </div>
+              )}
 
             </div>
           );
