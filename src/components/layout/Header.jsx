@@ -28,9 +28,9 @@ export default function Header({
   }, [profileDropdownOpen, setProfileDropdownOpen]);
 
   return (
-    <header className="bg-white border-b border-slate-200/70 h-16 flex items-center justify-between px-3 sm:px-4 md:px-6 shrink-0 z-30 font-sans shadow-premium gap-2">
-      {/* Kaliwang Bahagi: Logo ng CareerPath at Batanes State College */}
-      <div className="flex items-center gap-2.5 sm:gap-3 select-none min-w-0">
+    <header className="bg-white border-b border-slate-200/70 h-16 flex items-center justify-between md:justify-end px-3 sm:px-4 md:px-6 shrink-0 z-30 font-sans shadow-premium gap-2">
+      {/* Kaliwang Bahagi (Mobile lang): Logo ng CareerPath at Batanes State College */}
+      <div className="flex md:hidden items-center gap-2.5 sm:gap-3 select-none min-w-0">
         {/* Rounded na logo badge na naglalaman ng CareerPath icon */}
         <div className="w-9 h-9 sm:w-10 sm:h-10 bg-white rounded-xl flex items-center justify-center shadow-sm shrink-0 overflow-hidden border border-slate-200/80 p-1.5 hover:shadow-md transition-all">
           <img src="/assets/careerpath.png?v=2" alt="Careerpath Logo" className="w-full h-full object-contain" />

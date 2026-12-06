@@ -269,31 +269,13 @@ export default function App() {
   return (
     <div className="h-[100dvh] bg-slate-50 flex flex-col font-sans overflow-hidden">
 
-      {/* Visual top indicator strip gamit ang opisyal na berdeng kulay ng eskwelahan */}
+      {/* Visual top indicator strip gamit ang opisyal na kulay ng eskwelahan */}
       <div className="bg-[#1e4620] h-1 w-full shrink-0" />
 
-      {/* TOP HEADER BAR: Profile details, alert badges, at mobile togglers */}
-      <Header
-        activeUser={activeUser}
-        notifications={notifications}
-        setCurrentTab={setCurrentTab}
-        profileDropdownOpen={profileDropdownOpen}
-        setProfileDropdownOpen={setProfileDropdownOpen}
-        mobileMenuOpen={mobileMenuOpen}
-        setMobileMenuOpen={setMobileMenuOpen}
-        handleLogout={handleLogout}
-        darkMode={darkMode}
-        onToggleDarkMode={handleToggleDarkMode}
-        isOnline={isOnline}
-        pendingSyncCount={pendingSyncCount}
-        isSyncing={isSyncing}
-        triggerManualSync={triggerManualSync}
-      />
-
-      {/* Main Layout Container (Sidebar + Content Stage Area) */}
+      {/* Main Layout Container (Full-Height Sidebar + Right Content Column) */}
       <div className="flex-1 flex flex-col md:flex-row relative min-h-0 overflow-hidden">
 
-        {/* SIDEBAR: Static navigation panel na ipinapakita sa malalaking screen */}
+        {/* SIDEBAR: Full-height static navigation panel na ipinapakita sa malalaking screen */}
         <Sidebar
           navigationItems={navigationItems}
           currentTab={currentTab}
@@ -310,10 +292,30 @@ export default function App() {
           setMobileMenuOpen={setMobileMenuOpen}
         />
 
-        {/* =========================================================================
-            CORE STAGE WINDOW: Ipinapakita ang active view base sa currentTab state
-            ========================================================================= */}
-        <main id="main-content-stage" className="flex-1 overflow-y-auto overflow-x-hidden min-h-0 h-full w-full bg-slate-50 font-sans transition-all duration-300">
+        {/* Right Column: Top Header Bar + Main Scrollable Content Stage */}
+        <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden">
+          {/* TOP HEADER BAR: Profile details, alert badges, at mobile togglers */}
+          <Header
+            activeUser={activeUser}
+            notifications={notifications}
+            setCurrentTab={setCurrentTab}
+            profileDropdownOpen={profileDropdownOpen}
+            setProfileDropdownOpen={setProfileDropdownOpen}
+            mobileMenuOpen={mobileMenuOpen}
+            setMobileMenuOpen={setMobileMenuOpen}
+            handleLogout={handleLogout}
+            darkMode={darkMode}
+            onToggleDarkMode={handleToggleDarkMode}
+            isOnline={isOnline}
+            pendingSyncCount={pendingSyncCount}
+            isSyncing={isSyncing}
+            triggerManualSync={triggerManualSync}
+          />
+
+          {/* =========================================================================
+              CORE STAGE WINDOW: Ipinapakita ang active view base sa currentTab state
+              ========================================================================= */}
+          <main id="main-content-stage" className="flex-1 overflow-y-auto overflow-x-hidden min-h-0 h-full w-full bg-slate-50 font-sans transition-all duration-300">
           <div className="max-w-7xl mx-auto p-3 sm:p-4 md:p-8 space-y-6">
 
             {/* Dashboard View: Nagpapakita ng stats summaries para sa admin, chairperson, employer, o alumni */}
@@ -454,6 +456,7 @@ export default function App() {
 
           </div>
         </main>
+        </div>
 
       </div>
 

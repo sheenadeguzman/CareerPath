@@ -32,15 +32,20 @@ export default function MobileMenu({
       {/* Left-Side Sliding Navigation Drawer */}
       <div className="md:hidden fixed inset-y-0 left-0 w-72 max-w-[85vw] bg-gradient-to-b from-[#581014] to-[#3a0a0d] text-slate-100 z-50 flex flex-col shadow-2xl animate-slide-in-left border-r border-[#3b0a0d] font-sans">
         
-        {/* Drawer Header Area with Title & Exit Action */}
-        <div className="p-4 border-b border-[#3b0a0d]/60 flex items-center justify-between bg-black/10 select-none">
-          <span className="text-[11px] text-amber-400 font-extrabold uppercase tracking-widest flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-            BSC Navigation
-          </span>
+        {/* Drawer Header Area with Brand Title & Exit Action */}
+        <div className="h-16 px-4 border-b border-[#3b0a0d]/60 flex items-center justify-between bg-black/15 select-none gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 bg-white/95 rounded-xl flex items-center justify-center shadow-sm shrink-0 overflow-hidden border border-white/20 p-1.5">
+              <img src="/assets/careerpath.png?v=2" alt="CareerPath Logo" className="w-full h-full object-contain" />
+            </div>
+            <div className="min-w-0">
+              <span className="block text-[13px] font-sans font-black text-white uppercase tracking-wide leading-none truncate">CareerPath</span>
+              <span className="block text-[8.5px] text-amber-300 font-bold mt-1 tracking-tight font-sans uppercase truncate">Batanes State College</span>
+            </div>
+          </div>
           <button 
             onClick={() => setMobileMenuOpen(false)}
-            className="p-1 hover:bg-white/10 rounded-lg text-slate-300 hover:text-white cursor-pointer transition"
+            className="p-1.5 hover:bg-white/10 rounded-lg text-slate-300 hover:text-white cursor-pointer transition shrink-0"
             title="Close Menu"
           >
             <X className="w-4.5 h-4.5" />

@@ -3,12 +3,15 @@ import React from 'react';
 export default function Sidebar({ navigationItems, currentTab, handleTabChange }) {
   return (
     <aside className="hidden md:flex w-60 bg-gradient-to-b from-[#581014] to-[#3a0a0d] text-slate-100 flex-col shrink-0 border-r border-[#3b0a0d]">
-      {/* Modern Logo Brand Section on top of sidebar */}
-      <div className="p-4 border-b border-[#3b0a0d]/60 flex items-center justify-center select-none bg-black/10">
-        <span className="text-[10px] text-amber-400 font-extrabold uppercase tracking-widest flex items-center gap-1.5">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-          BSC Portal
-        </span>
+      {/* Brand Header Section sa itaas ng full-red sidebar */}
+      <div className="h-16 px-4 border-b border-[#3b0a0d]/60 flex items-center gap-3 select-none bg-black/15 shrink-0">
+        <div className="w-10 h-10 bg-white/95 rounded-xl flex items-center justify-center shadow-sm shrink-0 overflow-hidden border border-white/20 p-1.5">
+          <img src="/assets/careerpath.png?v=2" alt="CareerPath Logo" className="w-full h-full object-contain" />
+        </div>
+        <div className="min-w-0">
+          <span className="block text-[13px] font-sans font-black text-white uppercase tracking-wide leading-none truncate">CareerPath</span>
+          <span className="block text-[9px] text-amber-300 font-bold mt-1.5 tracking-tight font-sans uppercase truncate">Batanes State College</span>
+        </div>
       </div>
 
       {/* Listahan ng mga menu links para sa desktop sidebar navigation */}
