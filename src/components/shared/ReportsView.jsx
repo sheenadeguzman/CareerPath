@@ -12,6 +12,7 @@ import { FileSpreadsheet, Download, BarChart3, PieChart, Award, TrendingUp, Comp
 import { BSC_PROGRAMS, BSC_DEPARTMENTS, DEPARTMENT_TO_PROGRAMS } from '../../bscData';
 import { exportToPDF } from '../../utils/pdfExport';
 import { calculateProfileCompleteness } from '../../utils/tracerCompleteness';
+import CohortAlumniModal from './components/CohortAlumniModal';
 
 const isAlumnusInDepartment = (al, dept) => {
   if (!al || dept === 'All') return true;
@@ -85,6 +86,7 @@ export default function ReportsView({ alumniList, activeUser }) {
 
   // State para sa custom export selection dropdown menu
   const [exportDropdownOpen, setExportDropdownOpen] = useState(false);
+  const [activeCohort, setActiveCohort] = useState(null);
 
   // Available programs based on department
   const effectiveDepartment = isChairperson ? chairDept : selectedDepartment;
@@ -791,37 +793,100 @@ export default function ReportsView({ alumniList, activeUser }) {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 font-sans select-none">
         
         {/* Kard 1: Completed Profiles (100% Progress) */}
-        <div className="bg-white p-4.5 rounded-xl border border-slate-100 shadow-3xs flex items-center justify-between hover:border-emerald-500/30 transition-all">
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => setActiveCohort({
+            title: 'Completed Profiles (100%)',
+            subtitle: `${effectiveDepartment === 'All' ? 'All Departments' : effectiveDepartment} · ${selectedYear === 'All' ? 'All Years' : `Class of ${selectedYear}`}${selectedProgram !== 'All' ? ` · ${selectedProgram}` : ''}`,
+            alumniList: completedAlumni,
+            tone: 'emerald'
+          })}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setActiveCohort({
+                title: 'Completed Profiles (100%)',
+                subtitle: `${effectiveDepartment === 'All' ? 'All Departments' : effectiveDepartment} · ${selectedYear === 'All' ? 'All Years' : `Class of ${selectedYear}`}${selectedProgram !== 'All' ? ` · ${selectedProgram}` : ''}`,
+                alumniList: completedAlumni,
+                tone: 'emerald'
+              });
+            }
+          }}
+          className="bg-white p-4.5 rounded-xl border border-slate-100 shadow-3xs flex items-center justify-between hover:border-emerald-500/40 hover:shadow-sm transition-all cursor-pointer group"
+        >
           <div className="space-y-1">
-            <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Completed Profiles</span>
+            <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block group-hover:text-emerald-700 transition-colors">Completed Profiles</span>
             <div className="text-xl font-extrabold text-slate-800">{totalCompleted} / {filteredAlumni.length}</div>
             <span className="text-[10px] text-emerald-600 font-bold block mt-0.5">{completionRate}% Completed (100%)</span>
           </div>
-          <div className="p-2.5 bg-emerald-50 text-emerald-600 rounded-lg">
+          <div className="p-2.5 bg-emerald-50 text-emerald-600 rounded-lg group-hover:bg-emerald-100 transition-colors">
             <CheckCircle2 className="w-5 h-5" />
           </div>
         </div>
 
         {/* Kard 2: Answered (In Progress) */}
-        <div className="bg-white p-4.5 rounded-xl border border-slate-100 shadow-3xs flex items-center justify-between hover:border-amber-500/30 transition-all">
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => setActiveCohort({
+            title: 'Answered (In Progress)',
+            subtitle: `${effectiveDepartment === 'All' ? 'All Departments' : effectiveDepartment} · ${selectedYear === 'All' ? 'All Years' : `Class of ${selectedYear}`}${selectedProgram !== 'All' ? ` · ${selectedProgram}` : ''}`,
+            alumniList: answeredAlumni,
+            tone: 'amber'
+          })}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setActiveCohort({
+                title: 'Answered (In Progress)',
+                subtitle: `${effectiveDepartment === 'All' ? 'All Departments' : effectiveDepartment} · ${selectedYear === 'All' ? 'All Years' : `Class of ${selectedYear}`}${selectedProgram !== 'All' ? ` · ${selectedProgram}` : ''}`,
+                alumniList: answeredAlumni,
+                tone: 'amber'
+              });
+            }
+          }}
+          className="bg-white p-4.5 rounded-xl border border-slate-100 shadow-3xs flex items-center justify-between hover:border-amber-500/40 hover:shadow-sm transition-all cursor-pointer group"
+        >
           <div className="space-y-1">
-            <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Answered (In Progress)</span>
+            <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block group-hover:text-amber-700 transition-colors">Answered (In Progress)</span>
             <div className="text-xl font-extrabold text-slate-800">{totalAnswered} / {filteredAlumni.length}</div>
             <span className="text-[10px] text-amber-600 font-bold block mt-0.5">{answeredRate}% In Progress</span>
           </div>
-          <div className="p-2.5 bg-amber-50 text-amber-600 rounded-lg">
+          <div className="p-2.5 bg-amber-50 text-amber-600 rounded-lg group-hover:bg-amber-100 transition-colors">
             <Clock className="w-5 h-5" />
           </div>
         </div>
 
         {/* Kard 3: Not Yet Responded */}
-        <div className="bg-white p-4.5 rounded-xl border border-slate-100 shadow-3xs flex items-center justify-between hover:border-slate-400 transition-all">
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => setActiveCohort({
+            title: 'Not Yet Answered',
+            subtitle: `${effectiveDepartment === 'All' ? 'All Departments' : effectiveDepartment} · ${selectedYear === 'All' ? 'All Years' : `Class of ${selectedYear}`}${selectedProgram !== 'All' ? ` · ${selectedProgram}` : ''}`,
+            alumniList: notAnsweredAlumni,
+            tone: 'slate'
+          })}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setActiveCohort({
+                title: 'Not Yet Answered',
+                subtitle: `${effectiveDepartment === 'All' ? 'All Departments' : effectiveDepartment} · ${selectedYear === 'All' ? 'All Years' : `Class of ${selectedYear}`}${selectedProgram !== 'All' ? ` · ${selectedProgram}` : ''}`,
+                alumniList: notAnsweredAlumni,
+                tone: 'slate'
+              });
+            }
+          }}
+          className="bg-white p-4.5 rounded-xl border border-slate-100 shadow-3xs flex items-center justify-between hover:border-slate-400 hover:shadow-sm transition-all cursor-pointer group"
+        >
           <div className="space-y-1">
-            <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Not Yet Responded</span>
+            <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block group-hover:text-slate-700 transition-colors">Not Yet Responded</span>
             <div className="text-xl font-extrabold text-slate-800">{totalNotAnswered} / {filteredAlumni.length}</div>
             <span className="text-[10px] text-slate-500 font-bold block mt-0.5">{notAnsweredRate}% Not Responded</span>
           </div>
-          <div className="p-2.5 bg-slate-100 text-slate-500 rounded-lg">
+          <div className="p-2.5 bg-slate-100 text-slate-500 rounded-lg group-hover:bg-slate-200 transition-colors">
             <AlertCircle className="w-5 h-5" />
           </div>
         </div>
@@ -1469,6 +1534,11 @@ export default function ReportsView({ alumniList, activeUser }) {
           </div>
         </div>
       )}
+
+      <CohortAlumniModal
+        cohort={activeCohort}
+        onClose={() => setActiveCohort(null)}
+      />
 
     </div>
   );

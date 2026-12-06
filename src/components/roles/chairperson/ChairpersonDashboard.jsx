@@ -27,6 +27,7 @@ import { DEPARTMENT_TO_PROGRAMS } from '../../../bscData';
 
 import { exportToPDF } from '../../../utils/pdfExport';
 import { calculateProfileCompleteness } from '../../../utils/tracerCompleteness';
+import CohortAlumniModal from '../../shared/components/CohortAlumniModal';
 
 export default function ChairpersonDashboard({ 
   alumni = [], 
@@ -58,6 +59,7 @@ export default function ChairpersonDashboard({
   const [tooltip, setTooltip] = useState(null); // Mga coordinate para sa tooltip overlay
   const [selectedYear, setSelectedYear] = useState('All'); // Filter para sa taon ng pagtatapos (graduation batch class year)
   const [exportDropdownOpen, setExportDropdownOpen] = useState(false);
+  const [activeCohort, setActiveCohort] = useState(null);
 
 
   // Dynamic na kinukuha ang mga natatanging graduation years mula sa listahan ng mga graduate ng departamento
@@ -312,8 +314,26 @@ export default function ChairpersonDashboard({
         
         {/* Kard 1: Completed (100% Progress) */}
         <div 
-          onClick={() => onNavigate('Alumni')}
-          className="bg-white p-5 rounded-xl border border-slate-100 shadow-xs flex items-center justify-between cursor-pointer hover:border-emerald-500/30 transition-all group"
+          role="button"
+          tabIndex={0}
+          onClick={() => setActiveCohort({
+            title: 'Completed Profiles (100%)',
+            subtitle: `${chairProgram} · ${selectedYear === 'All' ? 'All Years' : `Class of ${selectedYear}`}`,
+            alumniList: completedDeptAlumni,
+            tone: 'emerald'
+          })}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setActiveCohort({
+                title: 'Completed Profiles (100%)',
+                subtitle: `${chairProgram} · ${selectedYear === 'All' ? 'All Years' : `Class of ${selectedYear}`}`,
+                alumniList: completedDeptAlumni,
+                tone: 'emerald'
+              });
+            }
+          }}
+          className="bg-white p-5 rounded-xl border border-slate-100 shadow-xs flex items-center justify-between cursor-pointer hover:border-emerald-500/40 hover:shadow-sm transition-all group"
         >
           <div className="space-y-1">
             <span className="text-xs text-slate-400 font-bold uppercase tracking-wider block group-hover:text-emerald-700 transition-colors">Completed Profiles</span>
@@ -327,8 +347,26 @@ export default function ChairpersonDashboard({
 
         {/* Kard 2: Answered (In Progress) */}
         <div 
-          onClick={() => onNavigate('Alumni')}
-          className="bg-white p-5 rounded-xl border border-slate-100 shadow-xs flex items-center justify-between cursor-pointer hover:border-amber-500/30 transition-all group"
+          role="button"
+          tabIndex={0}
+          onClick={() => setActiveCohort({
+            title: 'Answered (In Progress)',
+            subtitle: `${chairProgram} · ${selectedYear === 'All' ? 'All Years' : `Class of ${selectedYear}`}`,
+            alumniList: answeredDeptAlumni,
+            tone: 'amber'
+          })}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setActiveCohort({
+                title: 'Answered (In Progress)',
+                subtitle: `${chairProgram} · ${selectedYear === 'All' ? 'All Years' : `Class of ${selectedYear}`}`,
+                alumniList: answeredDeptAlumni,
+                tone: 'amber'
+              });
+            }
+          }}
+          className="bg-white p-5 rounded-xl border border-slate-100 shadow-xs flex items-center justify-between cursor-pointer hover:border-amber-500/40 hover:shadow-sm transition-all group"
         >
           <div className="space-y-1">
             <span className="text-xs text-slate-400 font-bold uppercase tracking-wider block group-hover:text-amber-700 transition-colors">Answered (In Progress)</span>
@@ -342,8 +380,26 @@ export default function ChairpersonDashboard({
 
         {/* Kard 3: Not Yet Answered */}
         <div 
-          onClick={() => onNavigate('Alumni')}
-          className="bg-white p-5 rounded-xl border border-slate-100 shadow-xs flex items-center justify-between cursor-pointer hover:border-slate-400 transition-all group"
+          role="button"
+          tabIndex={0}
+          onClick={() => setActiveCohort({
+            title: 'Not Yet Answered',
+            subtitle: `${chairProgram} · ${selectedYear === 'All' ? 'All Years' : `Class of ${selectedYear}`}`,
+            alumniList: notAnsweredDeptAlumni,
+            tone: 'slate'
+          })}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setActiveCohort({
+                title: 'Not Yet Answered',
+                subtitle: `${chairProgram} · ${selectedYear === 'All' ? 'All Years' : `Class of ${selectedYear}`}`,
+                alumniList: notAnsweredDeptAlumni,
+                tone: 'slate'
+              });
+            }
+          }}
+          className="bg-white p-5 rounded-xl border border-slate-100 shadow-xs flex items-center justify-between cursor-pointer hover:border-slate-400 hover:shadow-sm transition-all group"
         >
           <div className="space-y-1">
             <span className="text-xs text-slate-400 font-bold uppercase tracking-wider block group-hover:text-slate-700 transition-colors">Not Yet Answered</span>
@@ -664,6 +720,12 @@ export default function ChairpersonDashboard({
           <div className="text-white font-bold">{tooltip.value}</div>
         </div>
       )}
+
+      <CohortAlumniModal
+        cohort={activeCohort}
+        onClose={() => setActiveCohort(null)}
+        onOpenDirectory={onNavigate ? () => { setActiveCohort(null); onNavigate('Alumni'); } : undefined}
+      />
     </div>
   );
 }

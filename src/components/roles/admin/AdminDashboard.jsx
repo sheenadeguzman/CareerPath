@@ -25,6 +25,7 @@ import {
 import { exportToPDF } from '../../../utils/pdfExport';
 import { BSC_DEPARTMENTS, DEPARTMENT_TO_PROGRAMS } from '../../../bscData';
 import { calculateProfileCompleteness } from '../../../utils/tracerCompleteness';
+import CohortAlumniModal from '../../shared/components/CohortAlumniModal';
 
 const getBaseProgram = (progName) => {
   if (!progName) return 'Bachelor of Science in Information Technology';
@@ -93,6 +94,7 @@ export default function AdminDashboard({
   const [selectedDepartment, setSelectedDepartment] = useState('All'); // State para sa filter ng academic department
   const [selectedYear, setSelectedYear] = useState('All'); // State para sa filter ng graduation class year ng batch
   const [exportDropdownOpen, setExportDropdownOpen] = useState(false);
+  const [activeCohort, setActiveCohort] = useState(null);
 
   // Dynamic na pagkuha ng mga unique graduation years mula sa listahan ng alumni
   const graduationYears = Array.from(new Set(alumni.filter(a => a.yearGraduated).map(a => a.yearGraduated.toString()))).sort();
@@ -437,8 +439,26 @@ export default function AdminDashboard({
         
         {/* Kard 1: Completed (100% Progress) */}
         <div 
-          onClick={() => onNavigate('Alumni')} 
-          className="bg-white p-5 rounded-xl shadow-xs border border-slate-100 flex items-center justify-between cursor-pointer hover:border-emerald-500/30 transition-all group"
+          role="button"
+          tabIndex={0}
+          onClick={() => setActiveCohort({
+            title: 'Completed Profiles (100%)',
+            subtitle: `${selectedDepartment === 'All' ? 'All Departments' : selectedDepartment} · ${selectedYear === 'All' ? 'All Years' : `Class of ${selectedYear}`}`,
+            alumniList: completedAlumni,
+            tone: 'emerald'
+          })}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setActiveCohort({
+                title: 'Completed Profiles (100%)',
+                subtitle: `${selectedDepartment === 'All' ? 'All Departments' : selectedDepartment} · ${selectedYear === 'All' ? 'All Years' : `Class of ${selectedYear}`}`,
+                alumniList: completedAlumni,
+                tone: 'emerald'
+              });
+            }
+          }}
+          className="bg-white p-5 rounded-xl shadow-xs border border-slate-100 flex items-center justify-between cursor-pointer hover:border-emerald-500/40 hover:shadow-sm transition-all group"
         >
           <div className="space-y-1">
             <span className="text-xs text-slate-400 font-bold uppercase tracking-wider block group-hover:text-emerald-700 transition-colors">Completed Profiles</span>
@@ -452,8 +472,26 @@ export default function AdminDashboard({
 
         {/* Kard 2: Answered (In Progress / >0% & <100%) */}
         <div 
-          onClick={() => onNavigate('Alumni')} 
-          className="bg-white p-5 rounded-xl shadow-xs border border-slate-100 flex items-center justify-between cursor-pointer hover:border-amber-500/30 transition-all group"
+          role="button"
+          tabIndex={0}
+          onClick={() => setActiveCohort({
+            title: 'Answered (In Progress)',
+            subtitle: `${selectedDepartment === 'All' ? 'All Departments' : selectedDepartment} · ${selectedYear === 'All' ? 'All Years' : `Class of ${selectedYear}`}`,
+            alumniList: answeredAlumni,
+            tone: 'amber'
+          })}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setActiveCohort({
+                title: 'Answered (In Progress)',
+                subtitle: `${selectedDepartment === 'All' ? 'All Departments' : selectedDepartment} · ${selectedYear === 'All' ? 'All Years' : `Class of ${selectedYear}`}`,
+                alumniList: answeredAlumni,
+                tone: 'amber'
+              });
+            }
+          }}
+          className="bg-white p-5 rounded-xl shadow-xs border border-slate-100 flex items-center justify-between cursor-pointer hover:border-amber-500/40 hover:shadow-sm transition-all group"
         >
           <div className="space-y-1">
             <span className="text-xs text-slate-400 font-bold uppercase tracking-wider block group-hover:text-amber-700 transition-colors">Answered (In Progress)</span>
@@ -467,8 +505,26 @@ export default function AdminDashboard({
 
         {/* Kard 3: Not Yet Answered (0% / No Response) */}
         <div 
-          onClick={() => onNavigate('Alumni')} 
-          className="bg-white p-5 rounded-xl shadow-xs border border-slate-100 flex items-center justify-between cursor-pointer hover:border-slate-400 transition-all group"
+          role="button"
+          tabIndex={0}
+          onClick={() => setActiveCohort({
+            title: 'Not Yet Answered',
+            subtitle: `${selectedDepartment === 'All' ? 'All Departments' : selectedDepartment} · ${selectedYear === 'All' ? 'All Years' : `Class of ${selectedYear}`}`,
+            alumniList: notAnsweredAlumni,
+            tone: 'slate'
+          })}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setActiveCohort({
+                title: 'Not Yet Answered',
+                subtitle: `${selectedDepartment === 'All' ? 'All Departments' : selectedDepartment} · ${selectedYear === 'All' ? 'All Years' : `Class of ${selectedYear}`}`,
+                alumniList: notAnsweredAlumni,
+                tone: 'slate'
+              });
+            }
+          }}
+          className="bg-white p-5 rounded-xl shadow-xs border border-slate-100 flex items-center justify-between cursor-pointer hover:border-slate-400 hover:shadow-sm transition-all group"
         >
           <div className="space-y-1">
             <span className="text-xs text-slate-400 font-bold uppercase tracking-wider block group-hover:text-slate-700 transition-colors">Not Yet Answered</span>
@@ -937,6 +993,12 @@ export default function AdminDashboard({
           <div className="text-white font-bold">{tooltip.value}</div>
         </div>
       )}
+
+      <CohortAlumniModal
+        cohort={activeCohort}
+        onClose={() => setActiveCohort(null)}
+        onOpenDirectory={onNavigate ? () => { setActiveCohort(null); onNavigate('Alumni'); } : undefined}
+      />
     </div>
   );
 }
