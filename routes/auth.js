@@ -136,7 +136,7 @@ router.post('/login', async (req, res) => {
           await pool.query(
             `INSERT INTO notifications (id, title, text, date, \`read\`, user_id) 
              VALUES (?, ?, ?, CURRENT_TIMESTAMP, 0, ?)`,
-            [notifyId, 'MFA Security Verification Code', `Your login OTP code is ${code}. Dispatched to ${maskedEmail}.`, user.userId]
+            [notifyId, 'MFA Security Verification Code', `Your login OTP code is ${code}. Dispatched to ${maskedEmail}.`, user.id]
           );
         } catch (e) { }
 

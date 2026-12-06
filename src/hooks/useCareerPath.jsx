@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { DEPARTMENT_TO_PROGRAMS } from '../bscData';
 import { calculateProfileCompleteness } from '../utils/tracerCompleteness';
+import { canUserAccessNotification, isSensitiveNotification } from '../utils/notificationPrivacy';
 import {
   fetchDashboardData,
   saveAlumni,
@@ -275,7 +276,7 @@ export function useCareerPath() {
           jobPostings,
           surveys,
           logs,
-          notifications,
+          notifications: notifications.filter(n => !isSensitiveNotification(n.title, n.text)),
           surveyResponses
         };
         localStorage.setItem('careerpath_dashboard_cache', JSON.stringify(currentDB));
@@ -284,7 +285,7 @@ export function useCareerPath() {
     }
   }, [users, alumniList, employers, jobPostings, surveys, logs, notifications, surveyResponses]);
 
-  const fetchData = async () => {
+  const fetchData = async (tokenOverride = null) => {
     // 1. Kung offline, kuhanin agad sa cache nang walang network delay
     if (!navigator.onLine) {
       const cached = localStorage.getItem('careerpath_dashboard_cache');
@@ -336,7 +337,7 @@ export function useCareerPath() {
 
     // 2. Kung online, mag-sync sa backend (revalidate) nang hindi bina-block ang UI kung may data na
     try {
-      const db = await fetchDashboardData(getAuthHeaders());
+      const db = await fetchDashboardData(getAuthHeaders(tokenOverride));
       const sanitizedAlumni = (db.alumni || []).map(al => {
         const comp = calculateProfileCompleteness(al);
         if (comp === 0) {
@@ -373,8 +374,13 @@ export function useCareerPath() {
       setNotifications(db.notifications || []);
       setSurveyResponses(db.surveyResponses || []);
       
-      // I-save ang sariwang cache sa localStorage
-      localStorage.setItem('careerpath_dashboard_cache', JSON.stringify({ ...db, alumni: sanitizedAlumni }));
+      // I-save ang sariwang cache sa localStorage (huwag i-cache ang sensitive codes/OTPs)
+      const cacheSafeNotifications = (db.notifications || []).filter(n => !isSensitiveNotification(n.title, n.text));
+      localStorage.setItem('careerpath_dashboard_cache', JSON.stringify({
+        ...db,
+        notifications: cacheSafeNotifications,
+        alumni: sanitizedAlumni
+      }));
     } catch (err) {
       console.warn('Backend sync deferred (cold start / network issue), using local cache:', err.message);
       // Fallback to cache if available
@@ -452,6 +458,9 @@ export function useCareerPath() {
     if (loginToken) {
       setToken(loginToken);
       sessionStorage.setItem('careerpath_token', loginToken);
+      if (!String(loginToken).startsWith('offline_token_') && navigator.onLine) {
+        fetchData(loginToken);
+      }
     }
 
     if (user.role === 'Alumni') {
@@ -534,6 +543,7 @@ export function useCareerPath() {
     }
     setActiveUser(null);
     setToken(null);
+    setNotifications([]);
     sessionStorage.removeItem('careerpath_user');
     sessionStorage.removeItem('careerpath_tab');
     sessionStorage.removeItem('careerpath_token');
@@ -1038,14 +1048,19 @@ export function useCareerPath() {
 
   const scopedNotifications = (() => {
     if (!activeUser) return [];
+
+    // Strict per-user privacy guard: verification codes, OTPs, password recovery,
+    // and user-targeted notifications are only accessible to their exact owner.
+    const accessibleNotifications = notifications.filter(n => canUserAccessNotification(n, activeUser));
     
     const role = activeUser.role;
     if (role === 'Administrator' || role === 'Super Admin') {
-      return notifications;
+      return accessibleNotifications;
     }
     
     if (role === 'Department Chairperson') {
-      return notifications.filter(n => {
+      return accessibleNotifications.filter(n => {
+        if (n.userId) return true; // Already verified owner via canUserAccessNotification
         const titleLower = n.title.toLowerCase();
         const textLower = n.text.toLowerCase();
         const userLower = activeUser.name.toLowerCase();
@@ -1063,20 +1078,22 @@ export function useCareerPath() {
     }
     
     if (role === 'Alumni') {
-      return notifications.filter(n => {
+      return accessibleNotifications.filter(n => {
         const titleLower = n.title.toLowerCase();
         const textLower = n.text.toLowerCase();
         const userLower = activeUser.name.toLowerCase();
         const idLower = activeUser.id.toLowerCase();
         
-        if (textLower.includes('message dispatched to')) {
-          return textLower.includes(userLower) || textLower.includes(idLower);
-        }
-        
         if (titleLower.includes('profile incomplete')) {
           const myAlumni = alumniList.find(a => a.studentId === activeUser.id);
           const completeness = myAlumni?.profileCompleteness ?? 0;
           return completeness < 80;
+        }
+
+        if (n.userId) return true; // Already verified owner via canUserAccessNotification
+        
+        if (textLower.includes('message dispatched to')) {
+          return textLower.includes(userLower) || textLower.includes(idLower);
         }
         
         return titleLower.includes(userLower) || textLower.includes(userLower) ||
@@ -1085,7 +1102,8 @@ export function useCareerPath() {
     }
     
     if (role === 'Employer') {
-      return notifications.filter(n => {
+      return accessibleNotifications.filter(n => {
+        if (n.userId) return true; // Already verified owner via canUserAccessNotification
         const titleLower = n.title.toLowerCase();
         const textLower = n.text.toLowerCase();
         const userLower = activeUser.name.toLowerCase();

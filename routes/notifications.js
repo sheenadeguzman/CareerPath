@@ -9,6 +9,7 @@ import { pool, encrypt, decrypt } from '../db.js';
 import { authenticateToken } from './middleware.js';
 import { mapUserFromDB, mapAlumniFromDB, mapNotificationFromDB } from '../mappers.js';
 import { transporter } from './mailer.js';
+import { canUserAccessNotification } from '../src/utils/notificationPrivacy.js';
 
 const router = express.Router();
 
@@ -158,14 +159,14 @@ router.post('/invite-user', authenticateToken, async (req, res) => {
     await pool.query(
       `INSERT INTO notifications (id, title, text, date, \`read\`, user_id) 
        VALUES (?, ?, ?, CURRENT_TIMESTAMP, 0, ?)`,
-       [notifyId, emailSubject, `Invitation sent to ${newUser.name} (${cleanEmail}) as ${role}. UserID: ${newUser.userId}, Pass: bsc123`, activeUserId || 'bsc-super-admin']
+       [notifyId, emailSubject, `Invitation sent to ${newUser.name} (${cleanEmail}) as ${role}. UserID: ${newUser.userId}, Pass: bsc123`, activeUser?.id || 'bsc-super-admin']
     );
 
     // Itala ang pag-invite sa activity logs para sa trace history ng admin
     const newLog = {
       id: `log-${Date.now()}`,
       timestamp: new Date().toISOString().slice(0, 19).replace('T', ' '),
-      userId: activeUserId || 'system',
+      userId: activeUser?.id || 'system',
       userEmail: activeUser?.email || 'admin@bsc.edu.ph',
       userName: activeUser?.name || 'Administrator',
       userRole: activeUser?.role || 'Administrator',
@@ -321,9 +322,12 @@ router.post('/send-email', authenticateToken, async (req, res) => {
       );
     }
 
-    // Kunin ang mga bagong notifications at ibalik sa client
-    const [notificationRows] = await pool.query('SELECT * FROM notifications ORDER BY date DESC');
-    res.json({ success: true, count: sentCount, results: dispatchResults, notifications: notificationRows.map(mapNotificationFromDB) });
+    // Kunin ang mga bagong notifications na nakalaan lamang sa current user at ibalik sa client
+    const [allNotifications] = await pool.query('SELECT * FROM notifications ORDER BY date DESC');
+    const [uRows] = await pool.query('SELECT * FROM users WHERE id = ?', [activeUser.id]);
+    const effectiveUser = uRows.length > 0 ? mapUserFromDB(uRows[0]) : activeUser;
+    const scopedNotifications = allNotifications.filter(n => canUserAccessNotification(n, effectiveUser));
+    res.json({ success: true, count: sentCount, results: dispatchResults, notifications: scopedNotifications.map(mapNotificationFromDB) });
   } catch (err) {
     console.error('Send email error:', err);
     res.status(500).json({ error: 'Internal Server Error' });
@@ -335,19 +339,21 @@ router.post('/send-email', authenticateToken, async (req, res) => {
 router.post('/toggle-notification-read', authenticateToken, async (req, res) => {
   try {
     const { id, read } = req.body;
-    await pool.query('UPDATE notifications SET `read` = ? WHERE id = ?', [read ? 1 : 0, id]);
-    
-    let notificationRows = [];
-    if (req.user.role === 'Administrator' || req.user.role === 'Super Admin') {
-      const [rows] = await pool.query('SELECT * FROM notifications ORDER BY date DESC');
-      notificationRows = rows;
-    } else {
-      const [rows] = await pool.query(
-        'SELECT * FROM notifications WHERE user_id = ? OR user_id IS NULL ORDER BY date DESC',
-        [req.user.id]
-      );
-      notificationRows = rows;
+    const [uRows] = await pool.query('SELECT * FROM users WHERE id = ?', [req.user.id]);
+    const effectiveUser = uRows.length > 0 ? mapUserFromDB(uRows[0]) : req.user;
+
+    const [targetRows] = await pool.query('SELECT * FROM notifications WHERE id = ?', [id]);
+    if (targetRows.length === 0) {
+      return res.status(404).json({ error: 'Notification not found.' });
     }
+    if (!canUserAccessNotification(targetRows[0], effectiveUser)) {
+      return res.status(403).json({ error: 'Permission denied: You cannot modify another user\'s notification.' });
+    }
+
+    await pool.query('UPDATE notifications SET `read` = ? WHERE id = ?', [read ? 1 : 0, id]);
+
+    const [allNotifications] = await pool.query('SELECT * FROM notifications ORDER BY date DESC');
+    const notificationRows = allNotifications.filter(n => canUserAccessNotification(n, effectiveUser));
     res.json({ success: true, notifications: notificationRows.map(mapNotificationFromDB) });
   } catch (err) {
     console.error('Toggle notification error:', err);

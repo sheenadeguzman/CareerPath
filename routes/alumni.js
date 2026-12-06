@@ -7,6 +7,7 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { pool, encrypt } from '../db.js';
 import { authenticateToken } from './middleware.js';
+import { canUserAccessNotification } from '../src/utils/notificationPrivacy.js';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'bsc_careerpath_super_secret_key';
 import {
@@ -46,7 +47,7 @@ router.get('/data', async (req, res) => {
     const [jobRows] = await pool.query('SELECT * FROM job_postings ORDER BY created_at DESC');
     const [surveyRows] = await pool.query('SELECT * FROM surveys ORDER BY created_at DESC');
     const [logRows] = await pool.query('SELECT * FROM activity_logs ORDER BY timestamp DESC');
-    // Parse JWT to filter notifications per user
+    // Parse JWT to strictly filter notifications per authenticated user
     let notificationRows = [];
     const authHeader = req.headers['authorization'];
     const token = authHeader && authHeader.split(' ')[1];
@@ -58,19 +59,12 @@ router.get('/data', async (req, res) => {
     }
 
     if (decodedUser) {
-      if (decodedUser.role === 'Administrator' || decodedUser.role === 'Super Admin') {
-        const [rows] = await pool.query('SELECT * FROM notifications ORDER BY date DESC');
-        notificationRows = rows;
-      } else {
-        const [rows] = await pool.query(
-          'SELECT * FROM notifications WHERE user_id = ? OR user_id IS NULL ORDER BY date DESC',
-          [decodedUser.id]
-        );
-        notificationRows = rows;
-      }
-    } else {
-      const [rows] = await pool.query('SELECT * FROM notifications WHERE user_id IS NULL ORDER BY date DESC');
-      notificationRows = rows;
+      const matchedDbUser = usersRows
+        .map(mapUserFromDB)
+        .find(u => u && (u.id === decodedUser.id || u.userId === decodedUser.userId));
+      const effectiveUser = matchedDbUser || decodedUser;
+      const [allNotifications] = await pool.query('SELECT * FROM notifications ORDER BY date DESC');
+      notificationRows = allNotifications.filter(n => canUserAccessNotification(n, effectiveUser));
     }
 
     const [responseRows] = await pool.query('SELECT * FROM survey_responses ORDER BY submitted_at DESC');
